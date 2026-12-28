@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>115-1 資料結構期末作業 — 程式碼講解影片連結繳交頁</title>
+<style>
+  @page { size: A4; margin: 18mm; }
+  body { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; color: #1e293b; line-height: 1.7; font-size: 11pt; }
+  .card { border: 2px solid #0284c7; border-radius: 10px; padding: 20px; background: #f8fafc; margin-top: 16px; }
+  h1 { color: #0f172a; border-bottom: 3px solid #0284c7; padding-bottom: 8px; font-size: 19pt; }
+  .link-box { background: #ffffff; border: 2px dashed #0284c7; padding: 14px; border-radius: 8px; font-family: Consolas, monospace; font-size: 12pt; color: #0369a1; margin: 12px 0; }
+  table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 10pt; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+  th { background: #e0f2fe; color: #0c4a6e; }
+</style>
+</head>
+<body>
+  <h1>115-1 資料結構期末作業 — 程式碼講解影片連結</h1>
+  <p><strong>班級：</strong>人工2＿　｜　<strong>學號：</strong>＿＿＿＿＿＿　｜　<strong>姓名：</strong>＿＿＿＿</p>
+
+  <div class="card">
+    <strong>程式碼講解影片連結（請將下方網址替換為你的 YouTube 不公開連結或 Google Drive 公開連結，再用瀏覽器列印成 PDF 上傳）：</strong>
+    <div class="link-box">https://youtu.be/請貼上你的程式碼講解影片連結</div>
+    <p style="font-size:9.5pt; color:#475569;">※ 影片權限請確認設為「知道連結的使用者皆可檢視 / 不公開 (Unlisted)」。</p>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:28%;">講解項目（配分）</th>
+        <th>核心資料流動路徑（方法 → 方法）</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>偵測車牌入場 (4%)</td><td>OCRScanner.recognizeCanvas() → simulateEntry() → extractMinSlot() → parkingHashTable.insert() → plateTrie.insert() → openGateWithAutoClose()</td></tr>
+      <tr><td>阻擋重複入場 (4%)</td><td>simulateEntry() → parkingHashTable.has(plate) [O(1) 回傳 true] → triggerBlockedAlert('DUPLICATE_ENTRY') → closeGate() + operationStack.push()</td></tr>
+      <tr><td>偵測車牌出場 (4%)</td><td>simulateExitLookup() → parkingHashTable.get(plate) → confirmPaymentAndOpenGate() → delete() + releaseSlot() + historyLinkedList.prepend()</td></tr>
+      <tr><td>阻擋不在場出場 (4%)</td><td>simulateExitLookup() → parkingHashTable.get(plate) [O(1) 回傳 null] → triggerBlockedAlert('NOT_IN_LOT') → closeGate() + operationStack.push()</td></tr>
+      <tr><td>結算時間與金額 (4%)</td><td>simulateExitLookup() → BillingEngine.calculateParkingFee() → getNext1AMBoundary() 分段加總 → renderBillingDetailCard()</td></tr>
+      <tr><td>其他進階功能 (10%)</td><td>EntryQueue (FIFO 排隊)、OperationStack (LIFO 一鍵 Undo)、PlateTrie (O(L) 前綴搜尋)、HistoryLinkedList + MergeSort (O(N log N) 排序)、VIP/黑名單 Set</td></tr>
+    </tbody>
+  </table>
+</body>
+</html>

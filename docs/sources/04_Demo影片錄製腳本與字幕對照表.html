@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>115-1 資料結構期末作業 — Demo 影片錄製腳本與字幕對照表</title>
+<style>
+  @page { size: A4; margin: 14mm 14mm 14mm 14mm; }
+  body { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; color: #1e293b; line-height: 1.55; font-size: 9.8pt; margin: 0; }
+  .header { border-bottom: 3px solid #ea580c; padding-bottom: 8px; margin-bottom: 14px; }
+  .header h1 { margin: 0 0 4px 0; font-size: 18pt; color: #0f172a; }
+  .header .sub { font-size: 10pt; color: #c2410c; font-weight: bold; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 9.2pt; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #ffedd5; color: #7c2d12; }
+  tr:nth-child(even) td { background: #fff7ed; }
+  .badge { display: inline-block; background: #ea580c; color: #fff; font-size: 8pt; font-weight: bold; padding: 1px 6px; border-radius: 8px; }
+  .code { font-family: Consolas, monospace; background: #e2e8f0; padding: 1px 4px; border-radius: 3px; font-size: 8.5pt; }
+  .box { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #ea580c; padding: 8px 12px; border-radius: 6px; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>作品 Demo 影片錄製腳本與字幕對照表（作品 Demo 50%）</h1>
+  <div class="sub">建議總長度：3.5 ～ 4.5 分鐘 ｜ 請務必「開麥克風錄音」或「加上下方字幕」，逐一對應每個評分點！</div>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:12%;">時間 / 配分</th>
+      <th style="width:18%;">展示功能項目</th>
+      <th style="width:33%;">螢幕操作步驟（照著點即可）</th>
+      <th style="width:37%;">建議旁白 / 字幕內容</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>0:00–0:25</strong><br><span class="badge">開場</span></td>
+      <td>系統簡介與期中差異總覽</td>
+      <td>1. 開啟 <span class="code">index.html</span>，先點右上角<strong>「重置資料」</strong>確保畫面乾淨。<br>2. 點擊<strong>「期中 vs 期末差異」</strong>按鈕展示對照表約 5 秒後關閉。</td>
+      <td>「老師好，這是我的資料結構期末專題：AI 智慧車牌辨識停車場管理系統 v2.0。相比期中純陣列版本，期末我手寫了六大資料結構並整合真實 OCR 辨識與 2D 車位地圖。」</td>
+    </tr>
+    <tr>
+      <td><strong>0:25–1:05</strong><br><span class="badge">7%</span></td>
+      <td><strong>1. 偵測車牌入場</strong><br>（含真實 OCR + MinHeap 分配）</td>
+      <td>1. 選擇車種「汽車 (Car)」，輸入新車牌 <span class="code">KPA-7788</span>。<br>2. 點擊<strong>「生成影像並執行真實 OCR」</strong>（或上傳車牌照片），展示進度條與辨識成功提示。<br>3. 點擊<strong>「偵測入場辨識」</strong>。<br>4. 往下捲一下，指出 <strong>HashTable 高亮的 Bucket</strong> 與 <strong>2D 地圖新分配的 A-03 車位</strong>。</td>
+      <td>「首先展示偵測車牌入場。按下真實 OCR 辨識，Tesseract 引擎將影像轉灰階二值化後辨識出 KPA-7788。接著按入場辨識，系統自動從 MinHeap 取出離入口最近的空位 A-03、寫入 HashTable、綠燈亮起並升起柵欄放行！」</td>
+    </tr>
+    <tr>
+      <td><strong>1:05–1:30</strong><br><span class="badge">7%</span></td>
+      <td><strong>2. 阻擋重複入場</strong></td>
+      <td>1. 車牌框維持剛剛已入場的 <span class="code">KPA-7788</span>（或 <span class="code">ABC-1234</span>）。<br>2. 再次點擊<strong>「偵測入場辨識」</strong>。<br>3. 停留 3 秒讓畫面清楚拍到<strong>紅色攔截橫幅、柵門鎖閉紅燈、LED 警報字樣與異常攔截次數 +1</strong>。</td>
+      <td>「第二項是阻擋重複入場。現在讓已在場內的 KPA-7788 再次嘗試進場，HashTable 以 O(1) 瞬間偵測到重複鍵值，立刻鎖死柵欄、跳出紅框警報並記錄至操作堆疊，成功阻擋重複入場。」</td>
+    </tr>
+    <tr>
+      <td><strong>1:30–1:55</strong><br><span class="badge">7%</span></td>
+      <td><strong>3. 阻擋不在場車牌出場</strong></td>
+      <td>1. 在車牌框輸入一台根本沒進場的車牌 <span class="code">ZZZ-9999</span>。<br>2. 點擊<strong>「偵測出場結算」</strong>。<br>3. 停留 3 秒展示<strong>紅色攔截橫幅「阻擋不在場車牌出場！」與柵門維持紅燈關閉</strong>。</td>
+      <td>「第三項是阻擋不在場車牌出場。我輸入未進場的車牌 ZZZ-9999 按下出場結算，HashTable 查詢回傳 null，系統立刻鎖住出口柵門並發出警報，防止異常放行。」</td>
+    </tr>
+    <tr>
+      <td><strong>1:55–2:50</strong><br><span class="badge">7%+7%</span></td>
+      <td><strong>4. 偵測車牌出場<br>5. 出場結算時間與金額</strong><br>（含跨 01:00 計費驗證）</td>
+      <td>1. 在下方場內清單點擊機車 <span class="code">MBM-5678</span> 的<strong>「模擬出場」</strong>，展示一般時數與金額。<br>2. 在時間模擬器點<strong>「跨夜至 01:15 (跨 01:00 切點!)」</strong>，讓畫面即時重算並顯示「第 1 週期上限 $30 ＋ 第 2 週期 $10 = $40」。<br>3. 點擊<strong>「繳費確認並開門放行」</strong>，展示綠燈開柵門、總營收增加、車位歸還至 2D 地圖與歷史紀錄新增一筆。</td>
+      <td>「接下來展示偵測車牌出場與時間金額結算。選擇場內機車 MBM-5678，系統即時算出進出場時間與停車時數。再按時間模擬器跨過凌晨 01:00 切點，可以看到系統自動拆成兩段計費週期並加總。按下繳費放行後，柵門開啟、車位歸還 MinHeap、營收與歷史雙向鏈結串列同步更新。」</td>
+    </tr>
+    <tr>
+      <td><strong>2:50–4:00</strong><br><span class="badge">15%</span></td>
+      <td><strong>6. 與期中差異 ＋ 其他進階資料結構功能</strong></td>
+      <td>依序快速展示以下 5 個亮點（每個 10 秒）：<br>
+      ① <strong>EntryQueue 排隊</strong>：連按 2 次「加入排隊佇列」再按「依序放行隊首」。<br>
+      ② <strong>OperationStack Undo</strong>：按「Stack Pop 一鍵復原上一步」展示剛剛進場的車被撤銷。<br>
+      ③ <strong>PlateTrie 搜尋</strong>：在搜尋框打 <span class="code">NA</span> 即時篩出 <span class="code">NAA-8899</span>。<br>
+      ④ <strong>MergeSort 排序</strong>：切換歷史表下拉選單「MergeSort: 金額最高」並點 CSV 匯出。<br>
+      ⑤ <strong>VIP / 黑名單管控</strong>：點選 <span class="code">VIP-8888</span> 出場展示免費 $0；輸入黑名單 <span class="code">BAD-0000</span> 進場展示攔截。</td>
+      <td>「最後展示期末新增的資料結構與進階功能：包含 FIFO 入口排隊佇列、Stack 一鍵復原 Undo、Trie 前綴即時搜尋、DoublyLinkedList 搭配 MergeSort 排序與 CSV 匯出，以及 VIP 月租免繳和黑名單阻擋。此外系統已支援 LocalStorage 持久化，重整網頁資料不會消失。以上是我的期末 Demo，謝謝老師！」</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="box">
+  <strong>錄影工具推薦：</strong>Windows 內建 <strong>Win + Alt + R</strong>（Xbox Game Bar）或 <strong>OBS Studio</strong> 錄製 1080p 畫面，剪輯/上字幕可用免費的剪映或 Canva，上傳 YouTube 設為「<strong>不公開（Unlisted）</strong>」（切勿設為私人，否則老師看不到！）再把網址貼入 Google 表單。
+</div>
+
+</body>
+</html>

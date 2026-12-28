@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>115-1 資料結構期末作業 — 製作理念說明書</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 16mm 16mm; }
+  body { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; color: #1e293b; line-height: 1.65; font-size: 10.5pt; margin: 0; }
+  .header { border-bottom: 3px solid #0284c7; padding-bottom: 10px; margin-bottom: 18px; }
+  .header h1 { margin: 0 0 6px 0; font-size: 20pt; color: #0f172a; }
+  .header .subtitle { font-size: 11pt; color: #0369a1; font-weight: bold; }
+  .meta { display: flex; justify-content: space-between; font-size: 9.5pt; color: #475569; margin-top: 8px; background: #f1f5f9; padding: 6px 12px; border-radius: 6px; }
+  h2 { font-size: 13.5pt; color: #0f172a; border-left: 5px solid #0284c7; padding-left: 10px; margin: 18px 0 10px 0; background: #f8fafc; padding-top: 4px; padding-bottom: 4px; }
+  h3 { font-size: 11pt; color: #0369a1; margin: 12px 0 5px 0; }
+  p { margin: 5px 0 8px 0; text-align: justify; }
+  ul { margin: 4px 0 10px 0; padding-left: 20px; }
+  li { margin-bottom: 4px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 14px 0; font-size: 9.5pt; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #e0f2fe; color: #0c4a6e; font-weight: bold; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .highlight-box { background: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #2563eb; padding: 10px 12px; border-radius: 6px; margin: 10px 0; }
+  .code { font-family: Consolas, monospace; background: #e2e8f0; padding: 1px 4px; border-radius: 3px; font-size: 9pt; color: #0f172a; }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>AI 智慧車牌辨識停車場管理系統 — 製作理念說明書</h1>
+  <div class="subtitle">115-1 資料結構期末作業（對應評分：製作理念 10% ＝ 介面設計 5% ＋ 功能設計 5%）</div>
+  <div class="meta">
+    <span>專案名稱：AI 智慧車牌辨識停車場管理系統 v2.0</span>
+    <span>班級／學號／姓名：＿＿＿＿＿（請填寫或保留）</span>
+  </div>
+</div>
+
+<h2>一、介面為何這樣設計？（5%）</h2>
+
+<h3>1. 採用「深色中控台（Dark Operations Dashboard）」視覺語彙</h3>
+<p>停車場管理系統在實務上屬於 24 小時全天候執行的監控型工具。若採用高亮度白底介面，管理員在夜間值班或昏暗的警衛室中長時間盯看螢幕，容易造成眼睛疲勞。因此本系統以深藍黑（<span class="code">#090d16</span> / <span class="code">#0f172a</span>）為基底，搭配青色（Cyan）呈現辨識資訊、琥珀色（Amber）呈現計費金額、綠色（Emerald）代表合法放行、紅色（Rose）代表異常攔截，讓現場人員能在 1 秒內依顏色辨識系統狀態。</p>
+
+<h3>2. 資訊分層與「左視覺監控、右操作決策」雙欄動線</h3>
+<ul>
+  <li><strong>最上方（全域關鍵指標 KPI 列）</strong>：一眼掌握目前場內汽車數、機車數、剩餘總車位、累計營收與異常攔截次數，免除翻頁查詢。</li>
+  <li><strong>中央左欄（物理現場即時反饋區）</strong>：上方為 ANPR 即時車牌監控鏡頭（含掃描線、四角鎖定框、支援真實 Webcam 與照片上傳 OCR）；下方為「電動柵門與紅綠燈號誌動畫」，搭配車道 LED 跑馬燈。當系統偵測到「重複入場」、「不在場車牌出場」或「黑名單」時，柵門會維持關閉、亮起紅燈、介面產生<strong>紅框震動警示橫幅</strong>與低頻警報音，提供極度直覺的攔截回饋。</li>
+  <li><strong>中央右欄（操作控制與結算明細區）</strong>：依操作順序由上而下編排「1.選車種 → 2.車牌輸入/隨機 → 3.時間模擬器 → 4.進出場/排隊按鈕」，緊接著在下方直接顯示「出場計費與跨 01:00 分段明細卡」，操作後無須捲動即可核對每一段費用並按鍵開門。</li>
+</ul>
+
+<h3>3. 獨創「資料結構即時視覺化檢視器」與「2D 互動平面車位圖」</h3>
+<p>由於本專案屬於<strong>資料結構課程</strong>作品，若資料結構僅藏在程式碼背後，使用者與評審無法親眼看見演算法如何運作。因此本系統特別在畫面中段設計兩大視覺化面板：</p>
+<ul>
+  <li><strong>資料結構視覺化檢視器（DS Inspector）</strong>：即時繪出 <span class="code">ParkingHashTable</span> 16 個雜湊桶（Bucket #00 ~ #15）的鏈結串列狀態、碰撞鏈結數與 Load Factor；每次執行入場、出場或阻擋查詢時，系統會即時<strong>高亮閃爍對應的雜湊桶</strong>，同時右側即時顯示 <span class="code">EntryQueue</span> 排隊車道與 <span class="code">OperationStack</span> 操作堆疊。</li>
+  <li><strong>2D 互動式平面車位地圖</strong>：相較期中版本只能看到「剩餘 77 格」的冷冰冰數字，期末版直接畫出汽車區（A-01~A-30）與機車區（M-01~M-50）共 80 個實體格位，並標註 <span class="code">SlotMinHeap</span> 下一個將分配的最近空位；點擊任一已停車格即可一鍵帶入出場結算，大幅提升互動直覺性。</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2>二、功能為什麼這樣設計？（5%）</h2>
+
+<h3>1. 針對期中版本痛點，以「六大經典資料結構」重構底層效能</h3>
+<p>期中原型（v1.0）僅使用一般陣列儲存車輛並透過 <span class="code">Array.find()</span> 線性掃描，時間複雜度為 O(N)，不僅在車輛規模擴大時效能遞減，也缺乏車位編號管理、排隊處理、誤操作復原與前綴檢索能力。期末版針對停車場的 6 個真實場景，精準對應 6 種資料結構：</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:20%;">實務需求場景</th>
+      <th style="width:24%;">採用資料結構</th>
+      <th style="width:14%;">時間複雜度</th>
+      <th style="width:42%;">設計理由與解決痛點</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>在場車輛登記、阻擋重複入場、阻擋不在場出場</td>
+      <td><span class="code">ParkingHashTable</span><br>（Separate Chaining 雜湊表）</td>
+      <td>平均 <strong>O(1)</strong></td>
+      <td>車牌為主鍵，透過多項式滾動雜湊直接定位 Bucket；不論場內停放 10 輛或 10 萬輛，入場防重與出場防偽皆可瞬間完成，並以鏈結串列優雅處理雜湊碰撞。</td>
+    </tr>
+    <tr>
+      <td>智慧自動指派離入口最近的空車位</td>
+      <td><span class="code">SlotMinHeap</span><br>（最小堆積）</td>
+      <td><strong>O(log N)</strong></td>
+      <td>駕駛最希望停到離入口最近的車位。入場呼叫 <span class="code">extractMinSlot()</span> 取得最小編號空位，出場呼叫 <span class="code">releaseSlot()</span> 歸還車位，確保每次分配皆為最優格位。</td>
+    </tr>
+    <tr>
+      <td>歷史出場收費明細與多維度營收分析</td>
+      <td><span class="code">HistoryLinkedList</span>（雙向鏈結串列）＋ <span class="code">MergeSort</span></td>
+      <td>插入 O(1)<br>排序 O(N log N)</td>
+      <td>最新出場紀錄直接以 O(1) 頭插法寫入；管理員需查閱最高金額或最長停車紀錄時，透過穩定排序 <span class="code">MergeSort</span> 依時間、金額或時數即時重排，並支援匯出 CSV 報表。</td>
+    </tr>
+    <tr>
+      <td>尖峰時段多車同時抵達入口車道</td>
+      <td><span class="code">EntryQueue</span><br>（先進先出佇列 FIFO）</td>
+      <td><strong>O(1)</strong></td>
+      <td>還原真實車道「先到先入」特性，支援多輛車連續 <span class="code">enqueue()</span> 排隊並依序 <span class="code">dequeue()</span> 辨識放行。</td>
+    </tr>
+    <tr>
+      <td>管理員誤操作復原與安全稽核追蹤</td>
+      <td><span class="code">OperationStack</span><br>（後進先出堆疊 LIFO）</td>
+      <td><strong>O(1)</strong></td>
+      <td>記錄所有進場、出場與攔截警報；若人工操作誤按，可一鍵 <span class="code">pop()</span> 執行 Undo，自動撤銷雜湊表、Trie、車位堆積與歷史紀錄的狀態變更。</td>
+    </tr>
+    <tr>
+      <td>大量在場車輛中快速尋找特定車牌</td>
+      <td><span class="code">PlateTrie</span><br>（前綴樹）</td>
+      <td><strong>O(L)</strong><br>（L 為車牌長度）</td>
+      <td>管理員只需輸入前 2~3 碼（如 <span class="code">MB</span>），即可沿前綴樹節點於常數層數內找出所有符合車牌，效能不受總車數影響。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>2. 整合真實影像 OCR 辨識與多樣化測試防呆機制</h3>
+<p>期中版只能靠鍵盤手打或隨機字串模擬車牌；期末版導入 <strong>Tesseract.js</strong> 瀏覽器端 OCR 引擎，並自寫 <span class="code">preprocessCanvas()</span> 灰階高對比前處理與台灣車牌正規表達式 <span class="code">extractTaiwanPlate()</span>。同時考量實際操作環境可能沒有實體車牌在鏡頭前，系統同時提供「開啟真實 Webcam 拍照辨識」、「上傳車牌圖片辨識」與「一鍵合成車牌影像送入真實 OCR 管線」三種入口，兼顧真實性與展示穩定度。</p>
+
+<h3>3. 貼近台灣實務之「凌晨 01:00 跨日分段計費」與安全管控</h3>
+<ul>
+  <li><strong>凌晨 01:00 跨日切點演算法</strong>：解決傳統停車場「午夜 00:00 跨日多收一天」的爭議，延後至凌晨 01:00 才切算新計費週期，並以 <span class="code">while (cursor &lt; exitTime)</span> 精準拆解每一段時數、套用機車當日上限 $30 與汽車計次 $120，同時內建「時間模擬器」方便一鍵驗證跨夜計算。</li>
+  <li><strong>15 分鐘免費緩衝期 &amp; VIP／黑名單（Set O(1)）</strong>：提供臨停接送 15 分鐘內免費離場、月租 VIP 免繳快速通關，以及黑名單車輛自動鎖門攔截，讓系統從單純計費工具進化為完整的營運管理平台。</li>
+  <li><strong>LocalStorage 狀態持久化</strong>：所有在場車輛、歷史紀錄與名單於每次異動時自動同步至瀏覽器本機儲存，重新整理網頁不會遺失場內資料，符合真實系統可靠度要求。</li>
+</ul>
+
+<div class="highlight-box">
+  <strong>總結</strong>：本專案以「真實營運需求」出發，將課堂所學的 <strong>HashTable、MinHeap、DoublyLinkedList、MergeSort、Queue、Stack、Trie、Set</strong> 完整融入停車場的每一個關鍵互動節點，並透過即時視覺化介面讓使用者「看見資料結構的價值」。
+</div>
+
+</body>
+</html>

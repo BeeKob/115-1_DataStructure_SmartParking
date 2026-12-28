@@ -1,0 +1,117 @@
+/* ============================================================================
+ * 115-1 資料結構期末專案 — 樣式與視覺動畫表 (css/styles.css)
+ * ============================================================================ */
+
+body {
+    background-color: #090d16;
+    color: #f1f5f9;
+    overflow-x: hidden;
+}
+
+/* 柵欄紅白條紋與升降彈簧動畫 */
+.barrier-arm {
+    background: repeating-linear-gradient(
+        -45deg,
+        #ef4444,
+        #ef4444 18px,
+        #ffffff 18px,
+        #ffffff 36px
+    );
+    transform-origin: 16px 50%;
+    transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+}
+
+.barrier-arm.open {
+    transform: rotate(-86deg);
+}
+
+/* 攔截警告震動動畫 */
+@keyframes shakeAlert {
+    0%, 100% { transform: translateX(0); }
+    15%, 45%, 75% { transform: translateX(-6px); }
+    30%, 60%, 90% { transform: translateX(6px); }
+}
+
+.gate-alert-shake {
+    animation: shakeAlert 0.48s ease-in-out;
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 28px rgba(239, 68, 68, 0.45) !important;
+}
+
+/* 監視器掃描線動畫 */
+@keyframes scanline {
+    0% { top: 8%; opacity: 0.3; }
+    50% { top: 88%; opacity: 0.9; }
+    100% { top: 8%; opacity: 0.3; }
+}
+
+.ai-scan-line {
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #22d3ee, #10b981, #22d3ee, transparent);
+    box-shadow: 0 0 12px #22d3ee;
+    animation: scanline 3.2s ease-in-out infinite;
+    pointer-events: none;
+}
+
+/* 台灣車牌擬真盒 */
+.tw-plate {
+    background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+    color: #0f172a;
+    border: 3px solid #1e293b;
+    box-shadow: inset 0 0 0 2px #94a3b8, 0 8px 20px rgba(0, 0, 0, 0.5);
+    letter-spacing: 0.08em;
+}
+
+/* 監視器網格背景 */
+.cctv-bg {
+    background-color: #0c1322;
+    background-image:
+        linear-gradient(rgba(34, 211, 238, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34, 211, 238, 0.05) 1px, transparent 1px);
+    background-size: 24px 24px;
+}
+
+/* 2D 停車位格子樣式 */
+.parking-slot-cell {
+    transition: all 0.2s ease;
+}
+
+.parking-slot-cell:hover {
+    transform: translateY(-2px);
+}
+
+/* 雜湊桶高亮動畫 */
+@keyframes bucketPulse {
+    0% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(34, 211, 238, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0); }
+}
+
+.bucket-highlight {
+    animation: bucketPulse 1.1s ease-out;
+    border-color: #22d3ee !important;
+    background-color: rgba(6, 182, 212, 0.14) !important;
+}
+
+/* 自訂捲軸 */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #0f172a;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+}

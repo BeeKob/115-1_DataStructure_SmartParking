@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 智慧車牌辨識停車場管理系統 — 115-1 資料結構期末專題</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Tesseract.js 真實瀏覽器端 OCR 引擎 -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cyan-500 selection:text-slate-950">
+
+    <!-- 頂部導航與系統狀態列 -->
+    <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 lg:px-8 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- 左側標題 -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                    <i class="fa-solid fa-square-parking text-white text-xl"></i>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-lg md:text-xl font-bold tracking-tight text-white">AI 智慧車牌辨識停車場系統</h1>
+                        <span class="px-2 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">115-1 資料結構期末版 v2.0</span>
+                    </div>
+                    <p class="text-xs text-slate-400">HashTable O(1) 攔截檢核 • MinHeap 車位分配 • Tesseract OCR 真實辨識 • 01:00 跨日分段計費</p>
+                </div>
+            </div>
+
+            <!-- 右側即時時間與功能按鈕 -->
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <div class="text-right">
+                        <div class="text-[9px] text-slate-400 uppercase tracking-wider font-mono">SYSTEM CLOCK</div>
+                        <div id="liveClock" class="text-xs sm:text-sm font-mono font-bold text-cyan-400">2026-12-28 23:45:00</div>
+                    </div>
+                </div>
+
+                <!-- 期中 vs 期末升級比較表按鈕 -->
+                <button onclick="toggleModal('diffModal', true)" class="px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-code-compare"></i>
+                    <span>期中 vs 期末差異</span>
+                </button>
+
+                <!-- 計費說明 -->
+                <button onclick="toggleModal('ruleModal', true)" class="px-3 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/30 text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                    <span>計費規則</span>
+                </button>
+
+                <!-- 音效開關 -->
+                <button id="soundToggleBtn" onclick="toggleSound()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+                    <i id="soundIcon" class="fa-solid fa-volume-high text-cyan-400"></i>
+                    <span class="hidden md:inline">音效開啟</span>
+                </button>
+
+                <!-- 重置展示資料 -->
+                <button onclick="resetDemoData()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-rose-950 text-slate-300 hover:text-rose-300 border border-slate-700 text-xs sm:text-sm font-medium transition flex items-center gap-1.5" title="清除 LocalStorage 並恢復預設範例車輛">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span class="hidden md:inline">重置資料</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主內容區 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 lg:px-8 py-6 space-y-6">
+
+        <!-- 頂部即時數據儀表板 (4 張統計卡) -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between shadow-lg">
+                <div>
+                    <p class="text-xs font-medium text-slate-400">目前場內汽車 (Car)</p>
+                    <div class="flex items-baseline gap-2 mt-1">
+                        <span id="statCarCount" class="text-2xl md:text-3xl font-extrabold font-mono text-sky-400">0</span>
+                        <span class="text-xs text-slate-500">/ 30 格</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1">計次 <span class="text-sky-300 font-semibold">$120</span> • MinHeap 分配</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400 text-xl">
+                    <i class="fa-solid fa-car-side"></i>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between shadow-lg">
+                <div>
+                    <p class="text-xs font-medium text-slate-400">目前場內機車 (Moto)</p>
+                    <div class="flex items-baseline gap-2 mt-1">
+                        <span id="statMotoCount" class="text-2xl md:text-3xl font-extrabold font-mono text-amber-400">0</span>
+                        <span class="text-xs text-slate-500">/ 50 格</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1"><span class="text-amber-300 font-semibold">$10/時</span> • 上限 $30 / 15分免費</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 text-xl">
+                    <i class="fa-solid fa-motorcycle"></i>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between shadow-lg">
+                <div>
+                    <p class="text-xs font-medium text-slate-400">剩餘可用車位</p>
+                    <div class="flex items-baseline gap-2 mt-1">
+                        <span id="statAvailableSpaces" class="text-2xl md:text-3xl font-extrabold font-mono text-emerald-400">80</span>
+                        <span class="text-xs text-slate-500">總計 80 格</span>
+                    </div>
+                    <div class="w-32 bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+                        <div id="occupancyProgressBar" class="bg-emerald-400 h-full transition-all duration-500" style="width: 5%"></div>
+                    </div>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 text-xl">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 flex items-center justify-between shadow-lg">
+                <div>
+                    <p class="text-xs font-medium text-slate-400">累計實收 / 異常攔截</p>
+                    <div class="flex items-baseline gap-1 mt-1">
+                        <span class="text-sm font-bold text-rose-400">NT$</span>
+                        <span id="statTotalRevenue" class="text-2xl md:text-3xl font-extrabold font-mono text-rose-400">0</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1">
+                        出場 <span id="statCompletedCount" class="text-slate-200 font-mono">0</span> 輛 • 攔截 <span id="statBlockedCount" class="text-rose-400 font-mono font-bold">0</span> 次
+                    </p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 text-xl">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- 中央核心互動區：左欄 (ANPR OCR 鏡頭 + 電動柵欄) / 右欄 (辨識控制台 + 結帳明細) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- 左欄 (佔 7 欄) -->
+            <div class="lg:col-span-7 flex flex-col gap-6">
+
+                <!-- 1. ANPR 真實 OCR 與 Webcam 監視器面板 -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+                    <div class="px-4 py-3 bg-slate-950/70 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-semibold bg-red-500/15 text-red-400 border border-red-500/30">
+                                <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+                                LIVE ANPR OCR
+                            </span>
+                            <span id="camChannelLabel" class="text-xs font-mono text-slate-300">CH-01 進場車道 ANPR 辨識鏡頭</span>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="bg-slate-900 p-0.5 rounded-lg border border-slate-800 flex text-xs">
+                                <button id="camTabEntry" onclick="switchCamChannel('ENTRY')" class="px-2.5 py-1 rounded-md bg-cyan-500/20 text-cyan-300 font-medium transition">進場鏡頭</button>
+                                <button id="camTabExit" onclick="switchCamChannel('EXIT')" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 transition">出場鏡頭</button>
+                            </div>
+
+                            <button id="realWebcamBtn" onclick="toggleRealWebcam()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-cyan-300 border border-cyan-500/30 transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-camera"></i>
+                                <span id="realWebcamBtnText">開啟真實鏡頭</span>
+                            </button>
+
+                            <button id="webcamOcrBtn" onclick="captureWebcamForOCR()" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-slate-950 transition flex items-center gap-1">
+                                <i class="fa-solid fa-expand"></i>拍照 OCR 辨識
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 監視器畫面主體 -->
+                    <div class="relative h-64 sm:h-72 cctv-bg flex items-center justify-center overflow-hidden select-none">
+                        <video id="webcamVideo" autoplay playsinline muted class="hidden absolute inset-0 w-full h-full object-cover"></video>
+
+                        <!-- 模擬車道視圖 -->
+                        <div id="simulatedLaneView" class="absolute inset-0 flex flex-col items-center justify-center p-4">
+                            <svg class="absolute inset-0 w-full h-full opacity-25 pointer-events-none" viewBox="0 0 600 300" preserveAspectRatio="none">
+                                <polygon points="180,0 420,0 580,300 20,300" fill="#1e293b" />
+                                <line x1="180" y1="0" x2="20" y2="300" stroke="#38bdf8" stroke-width="3" stroke-dasharray="12,8" />
+                                <line x1="420" y1="0" x2="580" y2="300" stroke="#38bdf8" stroke-width="3" stroke-dasharray="12,8" />
+                                <line x1="300" y1="0" x2="300" y2="300" stroke="#facc15" stroke-width="2" stroke-dasharray="15,15" />
+                            </svg>
+
+                            <div id="simulatedVehicleCard" class="relative z-10 flex flex-col items-center transition-all duration-300 transform scale-100">
+                                <div class="flex items-center gap-2 mb-2 px-3 py-1 rounded-full bg-slate-900/90 border border-slate-700 text-xs text-slate-300">
+                                    <i id="previewVehicleIcon" class="fa-solid fa-motorcycle text-amber-400"></i>
+                                    <span id="previewVehicleTypeLabel">機車 (Motorcycle) 進入感應區</span>
+                                </div>
+
+                                <div class="tw-plate px-6 py-3 rounded-xl text-center relative">
+                                    <div class="text-[10px] font-bold text-slate-500 tracking-widest uppercase -mt-1 mb-0.5">TAIWAN R.O.C</div>
+                                    <div id="camPlatePreview" class="text-3xl sm:text-4xl font-mono font-extrabold tracking-wider">MBM-5678</div>
+                                    <div class="absolute -inset-2 border-2 border-emerald-400/80 rounded-xl pointer-events-none animate-pulse"></div>
+                                </div>
+
+                                <div class="mt-2 flex items-center gap-2 text-xs font-mono text-emerald-400 bg-emerald-950/80 border border-emerald-500/40 px-3 py-0.5 rounded-md">
+                                    <i class="fa-solid fa-crosshairs"></i>
+                                    <span id="aiConfidenceText">Tesseract OCR 就緒 | 支援鏡頭拍照、圖片上傳與即時辨識</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="ai-scan-line"></div>
+
+                        <!-- HUD 四角準星 -->
+                        <div class="absolute inset-6 pointer-events-none">
+                            <div class="absolute top-0 left-0 w-7 h-7 border-t-2 border-l-2 border-cyan-400"></div>
+                            <div class="absolute top-0 right-0 w-7 h-7 border-t-2 border-r-2 border-cyan-400"></div>
+                            <div class="absolute bottom-0 left-0 w-7 h-7 border-b-2 border-l-2 border-cyan-400"></div>
+                            <div class="absolute bottom-0 right-0 w-7 h-7 border-b-2 border-r-2 border-cyan-400"></div>
+                        </div>
+
+                        <div class="absolute top-3 left-4 font-mono text-xs text-cyan-300 bg-slate-950/75 px-2 py-0.5 rounded border border-cyan-500/20">
+                            OSD: <span id="camOsdTime">2026-12-28 23:45:00</span>
+                        </div>
+                        <div class="absolute bottom-3 right-4 font-mono text-xs text-slate-300 bg-slate-950/75 px-2.5 py-0.5 rounded border border-slate-700">
+                            STATUS: <span id="camStatusBadge" class="text-emerald-400 font-bold">STANDBY READY</span>
+                        </div>
+
+                        <!-- OCR 擷取縮圖 -->
+                        <img id="ocrSnapshotThumb" alt="OCR 辨識影格" class="hidden absolute bottom-3 left-4 w-28 h-12 object-cover rounded-lg border-2 border-cyan-400 shadow-lg bg-white" />
+                    </div>
+
+                    <!-- OCR 工具列：上傳車牌圖片 / 一鍵真實 OCR 測試 -->
+                    <div class="px-4 py-3 bg-slate-950/80 border-t border-slate-800 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="text-xs text-slate-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-eye text-cyan-400"></i>
+                                <span>真實影像 OCR 辨識管線 (Tesseract.js + 灰階二值化前處理)</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-upload text-cyan-400"></i>
+                                    <span>上傳車牌照片辨識</span>
+                                    <input type="file" accept="image/*" onchange="handleUploadPlateImage(event)" class="hidden" />
+                                </label>
+                                <button onclick="runRealOcrDemoScan()" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-xs font-bold text-cyan-300 border border-cyan-500/40 transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                    <span>生成影像並執行真實 OCR</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- OCR 進度條 -->
+                        <div id="ocrProgressBox" class="hidden space-y-1">
+                            <div class="flex justify-between text-[11px] font-mono text-cyan-300">
+                                <span id="ocrProgressText">OCR 辨識中...</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                <div id="ocrProgressBar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-200" style="width: 10%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 動態柵欄 (Barrier Gate) 與異常攔截警示區 -->
+                <div id="gateSimulatorCard" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl transition-all">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-road-barrier text-amber-400 text-lg"></i>
+                            <h2 class="font-bold text-white">智慧車道電動柵門與異常阻擋系統</h2>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="gateTimerBadge" class="hidden text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                通行倒數: 4s
+                            </span>
+                            <button onclick="manualToggleGate()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 transition">
+                                <i class="fa-solid fa-up-down mr-1 text-cyan-400"></i>手動升降測試
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 異常阻擋紅框警示橫幅 (阻擋重複入場 / 阻擋不在場出場 / 黑名單時彈出) -->
+                    <div id="gateAlertBanner" class="hidden mb-3 p-3 rounded-xl bg-rose-950/70 border-2 border-rose-500/80 flex items-start gap-3">
+                        <i class="fa-solid fa-shield-virus text-rose-400 text-xl mt-0.5"></i>
+                        <div class="text-xs space-y-0.5">
+                            <div id="gateAlertTitle" class="font-extrabold text-rose-300 text-sm">⛔ 阻擋異常通行</div>
+                            <div id="gateAlertDesc" class="text-rose-100/90 leading-relaxed"></div>
+                        </div>
+                    </div>
+
+                    <!-- 柵欄動畫畫布 -->
+                    <div class="relative h-52 bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 rounded-xl border border-slate-800 overflow-hidden p-4 flex flex-col justify-end">
+                        <div class="absolute top-4 right-4 left-4 flex flex-wrap items-center justify-between gap-3 z-20">
+                            <div class="flex items-center gap-2 bg-slate-950/90 border border-slate-800 px-3 py-2 rounded-xl shadow-inner">
+                                <div id="lightRed" class="w-5 h-5 rounded-full bg-red-500 shadow-[0_0_15px_#ef4444] transition-all duration-300"></div>
+                                <div id="lightGreen" class="w-5 h-5 rounded-full bg-emerald-950 border border-emerald-800 transition-all duration-300"></div>
+                                <span id="gateStateText" class="ml-1.5 text-xs font-bold text-red-400">柵欄關閉 (禁止通行)</span>
+                            </div>
+
+                            <div class="flex-1 min-w-[200px] bg-black border-2 border-slate-700 rounded-xl px-3.5 py-2 font-mono text-xs sm:text-sm text-amber-400 shadow-inner flex items-center justify-between">
+                                <span id="ledBoardText" class="truncate">歡迎光臨智慧停車場 請減速進行車牌辨識</span>
+                                <span class="text-[10px] text-slate-500 ml-2 shrink-0">LED</span>
+                            </div>
+                        </div>
+
+                        <div class="relative flex items-end h-28 pb-2 pl-4 sm:pl-10">
+                            <div class="relative z-20 w-14 h-24 rounded-t-xl bg-gradient-to-b from-amber-400 to-amber-500 border-2 border-slate-950 flex flex-col items-center justify-between py-2 shadow-xl">
+                                <div class="w-7 h-7 rounded-full bg-slate-900 border-2 border-white flex items-center justify-center">
+                                    <div id="pillarAxisDot" class="w-2.5 h-2.5 rounded-full bg-red-500"></div>
+                                </div>
+                                <div class="w-full h-3 bg-slate-900"></div>
+                                <div class="text-[9px] font-black text-slate-950 tracking-tighter">GATE-01</div>
+                            </div>
+
+                            <div id="barrierArm" class="barrier-arm relative z-10 -ml-5 mb-14 h-4 w-64 sm:w-80 md:w-96 rounded-r-full border border-slate-900 flex items-center justify-end pr-3">
+                                <span class="w-2.5 h-2.5 rounded-full bg-red-300 animate-ping"></span>
+                            </div>
+                        </div>
+
+                        <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden flex">
+                            <div class="w-1/6 h-full bg-amber-400"></div>
+                            <div class="w-1/6 h-full bg-slate-800"></div>
+                            <div class="w-1/6 h-full bg-amber-400"></div>
+                            <div class="w-1/6 h-full bg-slate-800"></div>
+                            <div class="w-1/6 h-full bg-amber-400"></div>
+                            <div class="w-1/6 h-full bg-slate-800"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右欄：車牌辨識控制台 & 結算明細 (佔 5 欄) -->
+            <div class="lg:col-span-5 flex flex-col gap-6">
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col gap-4">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-microchip text-cyan-400 text-lg"></i>
+                            <h2 class="font-bold text-white">車牌辨識與時間模擬控制台</h2>
+                        </div>
+                        <label class="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+                            <input id="gracePeriodToggle" type="checkbox" checked onchange="toggleGracePeriodSetting()" class="accent-cyan-400 rounded">
+                            <span>15分內免費</span>
+                        </label>
+                    </div>
+
+                    <!-- 步驟 1：選擇車種 -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">1. 選擇車種</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button type="button" id="btnTypeMoto" onclick="selectVehicleType('MOTO')" class="p-3 rounded-xl border-2 border-amber-500 bg-amber-500/15 text-amber-300 flex items-center justify-center gap-2.5 font-bold transition">
+                                <i class="fa-solid fa-motorcycle text-lg"></i>
+                                <div class="text-left">
+                                    <div class="text-sm">機車 (Moto)</div>
+                                    <div class="text-[10px] font-normal text-amber-200/80">$10/時 • 上限$30</div>
+                                </div>
+                            </button>
+                            <button type="button" id="btnTypeCar" onclick="selectVehicleType('CAR')" class="p-3 rounded-xl border-2 border-slate-800 bg-slate-950/60 text-slate-400 hover:text-slate-200 flex items-center justify-center gap-2.5 font-bold transition">
+                                <i class="fa-solid fa-car-side text-lg"></i>
+                                <div class="text-left">
+                                    <div class="text-sm">汽車 (Car)</div>
+                                    <div class="text-[10px] font-normal text-slate-400">計次 $120 / 日</div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 步驟 2：輸入或隨機車牌 -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="plateInput" class="text-xs font-semibold text-slate-400 uppercase tracking-wider">2. 車牌號碼</label>
+                            <button type="button" onclick="generateRandomPlate()" class="text-xs text-cyan-400 hover:text-cyan-300 font-medium flex items-center gap-1">
+                                <i class="fa-solid fa-dice"></i>隨機產生台灣車牌
+                            </button>
+                        </div>
+                        <div class="flex gap-2">
+                            <div class="relative flex-1">
+                                <input id="plateInput" type="text" maxlength="9" value="MBM-5678" oninput="handlePlateInputChange(this.value)" placeholder="例如 ABC-1234" class="w-full bg-slate-950 border-2 border-slate-700 focus:border-cyan-400 rounded-xl px-4 py-2.5 text-xl font-mono font-extrabold tracking-wider text-white uppercase focus:outline-none transition">
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">ANPR</span>
+                            </div>
+                            <button type="button" onclick="generateRandomPlate()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-sm transition shrink-0">
+                                <i class="fa-solid fa-shuffle text-cyan-400"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 步驟 3：時間模擬器 -->
+                    <div class="bg-slate-950/90 border border-indigo-500/30 rounded-xl p-3 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-indigo-300"><i class="fa-solid fa-clock-rotate-left mr-1"></i>時間模擬器 (跨 01:00 測試)</span>
+                            <button type="button" onclick="resetSimTimeToNow()" class="text-[11px] text-slate-400 hover:text-white underline">重置為當下</button>
+                        </div>
+                        <input id="simTimeInput" type="datetime-local" onchange="onSimTimeManualChange()" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs sm:text-sm font-mono text-cyan-300 focus:outline-none focus:border-indigo-400">
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button type="button" onclick="addSimMinutes(10)" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-emerald-300 border border-slate-700 transition">+10分(緩衝)</button>
+                            <button type="button" onclick="addSimMinutes(60)" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-200 border border-slate-700 transition">+1 小時</button>
+                            <button type="button" onclick="addSimMinutes(180)" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono text-slate-200 border border-slate-700 transition">+3 小時</button>
+                            <button type="button" onclick="jumpToNext1AM(false)" class="px-2 py-1.5 rounded-lg bg-indigo-950/80 hover:bg-indigo-900 text-[11px] font-mono text-indigo-300 border border-indigo-500/30 transition">00:50 未跨日</button>
+                            <button type="button" onclick="jumpToNext1AM(true)" class="col-span-2 px-2 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-[11px] font-mono text-rose-300 border border-rose-500/40 font-semibold transition">
+                                <i class="fa-solid fa-forward-fast mr-1"></i>跨夜至 01:15 (跨01:00切點!)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 步驟 4：核心進出場 + 佇列排隊按鈕 -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" onclick="simulateEntry()" class="py-3 px-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition active:scale-95">
+                            <i class="fa-solid fa-right-to-bracket"></i>
+                            <span>偵測入場辨識</span>
+                        </button>
+                        <button type="button" onclick="simulateExitLookup()" class="py-3 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition active:scale-95">
+                            <i class="fa-solid fa-calculator"></i>
+                            <span>偵測出場結算</span>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="enqueueCurrentVehicle()" class="py-2 px-3 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                            <i class="fa-solid fa-people-line"></i>加入排隊佇列 (Enqueue)
+                        </button>
+                        <button type="button" onclick="processNextQueuedVehicle()" class="py-2 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                            <i class="fa-solid fa-play"></i>依序放行隊首 (Dequeue)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 出場計費明細與繳費開門核銷卡 -->
+                <div id="billingResultCard" class="bg-slate-900 border-2 border-amber-500/50 rounded-2xl p-5 shadow-2xl space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                                <i class="fa-solid fa-receipt"></i>
+                            </span>
+                            <div>
+                                <h3 class="font-bold text-white text-sm">出場結算時間與金額明細</h3>
+                                <p class="text-[11px] text-slate-400">01:00 跨日切點 • 15分鐘免費緩衝 • VIP免繳</p>
+                            </div>
+                        </div>
+                        <span id="billStatusTag" class="px-2.5 py-0.5 text-xs font-mono font-bold rounded-full bg-slate-800 text-slate-400">尚未選取車輛</span>
+                    </div>
+
+                    <div id="billingEmptyHint" class="py-5 text-center text-slate-400 text-xs space-y-1.5">
+                        <i class="fa-solid fa-hand-pointer text-2xl text-slate-600"></i>
+                        <p>輸入在場車牌按「偵測出場結算」，或點擊下方場內車輛 / 2D車位地圖直接結算。</p>
+                    </div>
+
+                    <div id="billingDetailsContent" class="hidden space-y-3 text-xs">
+                        <div class="grid grid-cols-2 gap-2 bg-slate-950 p-3 rounded-xl border border-slate-800">
+                            <div>
+                                <span class="text-slate-400 block">車牌 / 車種 / 車位</span>
+                                <span id="billPlateAndType" class="text-sm font-mono font-extrabold text-white"></span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-slate-400 block">跨凌晨 01:00 次數</span>
+                                <span id="billCrossCount" class="text-sm font-mono font-bold text-rose-400"></span>
+                            </div>
+                            <div>
+                                <span class="text-slate-400 block">進場時間</span>
+                                <span id="billEntryTime" class="font-mono text-slate-200"></span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-slate-400 block">出場時間</span>
+                                <span id="billExitTime" class="font-mono text-cyan-300"></span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between px-1">
+                            <span class="text-slate-400">總停車停留時間：</span>
+                            <span id="billTotalDuration" class="font-mono font-bold text-slate-200"></span>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="text-slate-400 font-semibold">分段計費公式拆解：</div>
+                            <div id="billSegmentsList" class="space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
+                        </div>
+
+                        <div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-4">
+                            <div>
+                                <span class="text-xs text-slate-400 block">應繳總金額</span>
+                                <div class="text-2xl font-mono font-extrabold text-amber-400">NT$ <span id="billFinalFee">0</span></div>
+                            </div>
+                            <button type="button" onclick="confirmPaymentAndOpenGate()" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition active:scale-95">
+                                <i class="fa-solid fa-check-to-slot"></i>
+                                <span>繳費確認並開門放行</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ★ 期末重點升級區 (1)：六大資料結構即時視覺化檢視器 (DS Inspector) -->
+        <section class="bg-slate-900 border border-cyan-500/30 rounded-2xl p-5 shadow-xl space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                        <i class="fa-solid fa-diagram-project"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-white">核心資料結構即時視覺化檢視器 (Data Structures Inspector)</h2>
+                        <p class="text-xs text-slate-400">即時透視 HashTable 雜湊桶鏈結、Queue 排隊佇列、Stack 操作堆疊 (支援一鍵 Undo)</p>
+                    </div>
+                </div>
+                <button onclick="undoLastOperation()" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>Stack Pop 一鍵復原上一步 (Undo)</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- HashTable 16 Buckets -->
+                <div class="lg:col-span-7 space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-cyan-300"><i class="fa-solid fa-hashtag mr-1"></i>1. ParkingHashTable (Separate Chaining — O(1) 查詢/阻擋重複)</span>
+                        <span id="dsHashStats" class="text-[11px] font-mono text-slate-400"></span>
+                    </div>
+                    <div id="dsHashTableBuckets" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+                </div>
+
+                <!-- Queue + Stack -->
+                <div class="lg:col-span-5 flex flex-col gap-4">
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-indigo-300"><i class="fa-solid fa-people-line mr-1"></i>2. EntryQueue (FIFO 入口排隊車道)</span>
+                            <span id="dsQueueCount" class="text-[11px] font-mono text-indigo-400">0 輛</span>
+                        </div>
+                        <div id="dsQueueList" class="flex items-center flex-wrap gap-1.5"></div>
+                    </div>
+
+                    <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3.5 space-y-2 flex-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-amber-300"><i class="fa-solid fa-layer-group mr-1"></i>3. OperationStack (LIFO 稽核與復原堆疊)</span>
+                            <span id="dsStackCount" class="text-[11px] font-mono text-amber-400">0 筆</span>
+                        </div>
+                        <div id="dsStackList" class="space-y-1.5 max-h-56 overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ★ 期末重點升級區 (2)：2D 互動式停車場平面車位地圖 (MinHeap 連動) + VIP/黑名單管理 -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-map-location-dot text-emerald-400 text-lg"></i>
+                        <div>
+                            <h2 class="font-bold text-white">2D 互動式平面車位地圖 (SlotMinHeap O(log N) 自動分配)</h2>
+                            <p class="text-xs text-slate-400">點擊已佔用車位可直接帶入出場結算；空位自動由 MinHeap 優先分配最近入口格位</p>
+                        </div>
+                    </div>
+                    <div class="bg-slate-950 p-1 rounded-lg border border-slate-800 flex gap-1">
+                        <button id="mapTab_ALL" onclick="setMapFilter('ALL')" class="px-2.5 py-1 rounded-md bg-cyan-500/20 text-cyan-300 font-semibold text-xs transition">全部</button>
+                        <button id="mapTab_CAR" onclick="setMapFilter('CAR')" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 text-xs transition">汽車區</button>
+                        <button id="mapTab_MOTO" onclick="setMapFilter('MOTO')" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200 text-xs transition">機車區</button>
+                    </div>
+                </div>
+                <div id="parkingLotMapGrid" class="space-y-4"></div>
+            </div>
+
+            <!-- VIP 與 黑名單管理 (Hash Set O(1)) -->
+            <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col gap-4">
+                <div class="border-b border-slate-800 pb-3">
+                    <h2 class="font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-user-shield text-purple-400"></i>VIP 月租 / 黑名單管控 (Set O(1))
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-0.5">VIP 車輛出場自動免收費；黑名單車輛入場即鎖門攔截</p>
+                </div>
+
+                <div class="flex gap-2">
+                    <input id="specialPlateInput" type="text" maxlength="9" placeholder="輸入車牌如 VIP-1111" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-white uppercase focus:outline-none focus:border-purple-400">
+                    <button onclick="addPlateToSpecialList('VIP')" class="px-2.5 py-2 rounded-lg bg-purple-600/25 hover:bg-purple-600/40 text-purple-300 border border-purple-500/40 text-xs font-bold">+VIP</button>
+                    <button onclick="addPlateToSpecialList('BLACKLIST')" class="px-2.5 py-2 rounded-lg bg-rose-600/25 hover:bg-rose-600/40 text-rose-300 border border-rose-500/40 text-xs font-bold">+黑名單</button>
+                </div>
+
+                <div class="space-y-3 text-xs flex-1">
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                        <div class="font-bold text-purple-300"><i class="fa-solid fa-crown mr-1"></i>VIP / 月租免繳名單</div>
+                        <div id="vipListContainer" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+                        <div class="font-bold text-rose-300"><i class="fa-solid fa-ban mr-1"></i>異常黑名單 (禁止入場)</div>
+                        <div id="blacklistContainer" class="flex flex-wrap gap-1.5"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 下方雙列表：目前場內車輛清單 (Trie 搜尋) & 歷史紀錄表 (DoublyLinkedList + MergeSort) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
+                        <h2 class="font-bold text-white">目前場內停放車輛清單</h2>
+                        <span id="activeListBadge" class="px-2 py-0.5 text-xs font-mono rounded-full bg-cyan-500/20 text-cyan-300">0 輛</span>
+                    </div>
+                    <!-- PlateTrie 前綴搜尋框 -->
+                    <div class="flex items-center gap-2">
+                        <span id="trieSearchHint" class="hidden text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"></span>
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass text-slate-500 text-xs absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" placeholder="Trie 前綴搜尋 (如 MB)" oninput="handleTrieSearchInput(this.value)" class="bg-slate-950 border border-slate-700 focus:border-cyan-400 rounded-lg pl-7 pr-2.5 py-1 text-xs font-mono text-white uppercase focus:outline-none w-44">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto flex-1">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-800 text-slate-400">
+                                <th class="py-2 px-2">車牌</th>
+                                <th class="py-2 px-2">車位</th>
+                                <th class="py-2 px-2">車種</th>
+                                <th class="py-2 px-2">進場時間</th>
+                                <th class="py-2 px-2">累計 / 預估</th>
+                                <th class="py-2 px-2 text-right">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="activeVehiclesTableBody" class="divide-y divide-slate-800/70 font-mono"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        <h2 class="font-bold text-white">歷史出場紀錄 (DoublyLinkedList)</h2>
+                        <span id="historyListBadge" class="px-2 py-0.5 text-xs font-mono rounded-full bg-emerald-500/20 text-emerald-300">0 筆</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <select onchange="changeHistorySort(this.value)" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200 focus:outline-none">
+                            <option value="TIME_DESC">MergeSort: 最新出場</option>
+                            <option value="FEE_DESC">MergeSort: 金額最高</option>
+                            <option value="DURATION_DESC">MergeSort: 停車最久</option>
+                        </select>
+                        <button onclick="exportHistoryCSV()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-cyan-300 border border-slate-700 transition">
+                            <i class="fa-solid fa-file-csv mr-1"></i>CSV
+                        </button>
+                        <button onclick="clearHistoryRecords()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-950 text-xs text-slate-400 hover:text-rose-300 border border-slate-700 transition">
+                            清除
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto flex-1">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-800 text-slate-400">
+                                <th class="py-2 px-2">車牌 / 車位</th>
+                                <th class="py-2 px-2">進場 / 出場時間</th>
+                                <th class="py-2 px-2">時數 (跨01:00)</th>
+                                <th class="py-2 px-2 text-right">實收</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyVehiclesTableBody" class="divide-y divide-slate-800/70 font-mono"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 計費規則說明 Modal -->
+    <div id="ruleModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-book-open text-cyan-400 mr-2"></i>停車場計費演算法與規則</h3>
+                <button onclick="toggleModal('ruleModal', false)" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+                <div class="p-3 rounded-xl bg-indigo-950/50 border border-indigo-500/30">
+                    <div class="font-bold text-indigo-300 mb-1">每日結算切點：凌晨 01:00 (01:00 AM)</div>
+                    <p>停放跨越凌晨 01:00 時，系統自動切分為多個計費週期分別計費加總。另提供 <strong>15 分鐘免費緩衝期</strong> 與 <strong>VIP 月租免繳通關</strong>。</p>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                    <div class="font-bold text-amber-400 mb-1">1. 機車計費：$10 / 小時（當日上限 $30）</div>
+                    <p>未滿 1 小時以 1 小時計。例：21:00 進場、隔日 02:30 出場 → 第一段 21:00~01:00 觸發上限 $30 + 第二段 01:00~02:30 $20 = <strong>$50</strong>。</p>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800">
+                    <div class="font-bold text-sky-400 mb-1">2. 汽車計費：計次 $120 / 週期</div>
+                    <p>單一計費週期（至隔日 01:00 前）統一收費 $120；若跨過凌晨 01:00 則累加下一個週期 $120（跨夜出場共 $240）。</p>
+                </div>
+            </div>
+            <div class="text-right">
+                <button onclick="toggleModal('ruleModal', false)" class="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm">了解</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 期中 vs 期末升級差異 Modal (方便 Demo 影片直接開給老師看！) -->
+    <div id="diffModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-emerald-500/50 rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-lg font-bold text-white"><i class="fa-solid fa-code-compare text-emerald-400 mr-2"></i>期中 Demo vs 期末專題升級總覽</h3>
+                <button onclick="toggleModal('diffModal', false)" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                    <tr class="border-b border-slate-700 text-slate-400">
+                        <th class="py-2 px-2">比較項目</th>
+                        <th class="py-2 px-2">期中版本 (v1.0)</th>
+                        <th class="py-2 px-2 text-emerald-300">期末升級版 (v2.0)</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800 text-slate-200">
+                    <tr>
+                        <td class="py-2.5 px-2 font-bold">場內資料查詢與阻擋</td>
+                        <td class="py-2.5 px-2 text-slate-400">純陣列 Array.find()，時間複雜度 O(N)</td>
+                        <td class="py-2.5 px-2 text-emerald-300">手寫 <strong>HashTable (Separate Chaining)</strong>，平均 <strong>O(1)</strong> + 即時 16 桶視覺化</td>
+                    </tr>
+                    <tr>
+                        <td class="py-2.5 px-2 font-bold">車位分配管理</td>
+                        <td class="py-2.5 px-2 text-slate-400">僅計數剩餘格數，無具體車位號</td>
+                        <td class="py-2.5 px-2 text-emerald-300"><strong>SlotMinHeap (最小堆積)</strong> O(log N) 自動配最近車位 + <strong>2D 互動平面車位圖</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="py-2.5 px-2 font-bold">車牌影像辨識</td>
+                        <td class="py-2.5 px-2 text-slate-400">僅手動輸入或隨機字串，無真實 OCR</td>
+                        <td class="py-2.5 px-2 text-emerald-300">整合 <strong>Tesseract.js</strong> 真實 OCR + 影像灰階前處理，支援鏡頭拍照/圖片上傳/合成測試</td>
+                    </tr>
+                    <tr>
+                        <td class="py-2.5 px-2 font-bold">進階資料結構應用</td>
+                        <td class="py-2.5 px-2 text-slate-400">無排隊、無復原、無搜尋與排序</td>
+                        <td class="py-2.5 px-2 text-emerald-300"><strong>Queue</strong> 排隊車道、<strong>Stack</strong> 一鍵 Undo、<strong>Trie</strong> O(L) 前綴搜尋、<strong>DoublyLinkedList + MergeSort</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="py-2.5 px-2 font-bold">異常攔截與名單管控</td>
+                        <td class="py-2.5 px-2 text-slate-400">僅輕量 Toast 提示</td>
+                        <td class="py-2.5 px-2 text-emerald-300">紅框震動警示橫幅 + 雙頻警報音 + 鎖門稽核紀錄 + <strong>VIP 免繳 / 黑名單攔截</strong></td>
+                    </tr>
+                    <tr>
+                        <td class="py-2.5 px-2 font-bold">架構與持久化</td>
+                        <td class="py-2.5 px-2 text-slate-400">單檔 HTML，重整即遺失資料</td>
+                        <td class="py-2.5 px-2 text-emerald-300">模組化拆檔 (DS / Billing / OCR / App) + <strong>LocalStorage 持久化</strong> + 15分緩衝期</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="text-right">
+                <button onclick="toggleModal('diffModal', false)" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm">關閉視窗</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右下角浮動通知 -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- 模組化腳本載入順序：資料結構 → 計費引擎 → OCR 辨識 → 主控制器 -->
+    <script src="js/dataStructures.js"></script>
+    <script src="js/billingEngine.js"></script>
+    <script src="js/ocrScanner.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

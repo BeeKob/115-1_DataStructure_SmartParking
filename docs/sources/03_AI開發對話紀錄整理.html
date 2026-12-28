@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>115-1 資料結構期末作業 — AI 協作開發對話紀錄整理</title>
+<style>
+  @page { size: A4; margin: 16mm 16mm 16mm 16mm; }
+  body { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; color: #1e293b; line-height: 1.6; font-size: 10pt; margin: 0; }
+  .header { border-bottom: 3px solid #6366f1; padding-bottom: 10px; margin-bottom: 16px; }
+  .header h1 { margin: 0 0 6px 0; font-size: 19pt; color: #0f172a; }
+  .header .sub { font-size: 10.5pt; color: #4f46e5; font-weight: bold; }
+  .turn { margin-bottom: 14px; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; page-break-inside: avoid; }
+  .user-msg { background: #eef2ff; padding: 8px 12px; border-bottom: 1px solid #c7d2fe; }
+  .ai-msg { background: #ffffff; padding: 10px 12px; }
+  .role-user { display: inline-block; background: #4f46e5; color: #fff; font-size: 8.5pt; font-weight: bold; padding: 2px 8px; border-radius: 10px; margin-right: 6px; }
+  .role-ai { display: inline-block; background: #0d9488; color: #fff; font-size: 8.5pt; font-weight: bold; padding: 2px 8px; border-radius: 10px; margin-right: 6px; }
+  .code { font-family: Consolas, monospace; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; font-size: 9pt; }
+  h2 { font-size: 13pt; color: #0f172a; border-left: 5px solid #6366f1; padding: 3px 10px; background: #f5f3ff; margin: 16px 0 10px 0; }
+  ul { margin: 5px 0 6px 0; padding-left: 20px; }
+  .tip { background: #f0fdf4; border: 1px solid #86efac; padding: 8px 12px; border-radius: 6px; font-size: 9.2pt; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>AI 協作開發對話紀錄整理（AI 對話 10%）</h1>
+  <div class="sub">115-1 資料結構期末作業 — 從期中原型升級至六大資料結構＋真實 OCR 系統之完整人機協作歷程</div>
+</div>
+
+<h2>一、開發協作摘要</h2>
+<p>本次期末作業以期中已完成之「AI 智慧車牌辨識停車場管理系統（單檔 HTML 原型）」為基礎，透過與 AI 程式開發助理多輪對話，先盤點期末評分表單之核心要求（偵測入場、阻擋重複入場、偵測出場、阻擋不在場出場、結算時間與金額、以及與期中差異），再系統性地以<strong>手寫六大資料結構</strong>重構底層儲存與演算法，整合 <strong>Tesseract.js 真實 OCR 辨識</strong>，並通過自動化單元測試與無頭瀏覽器 DOM 端到端驗證。</p>
+
+<h2>二、關鍵開發對話紀錄（依階段整理）</h2>
+
+<div class="turn">
+  <div class="user-msg">
+    <span class="role-user">學生提問 #1</span>
+    <strong>需求盤點與期中程式碼診斷</strong><br>
+    「我已經有期中版本的停車場網頁（單一 HTML，用 JS 陣列存車輛、有凌晨 01:00 跨日計費和柵欄動畫），現在要滿足 115-1 資料結構期末表單條件：偵測入場、阻擋重複入場、偵測出場、阻擋不在場出場、出場結算時間與金額，以及『與期中 demo 之差異＋其他功能 (15%)』，請幫我規劃如何從資料結構角度全面升級。」
+  </div>
+  <div class="ai-msg">
+    <span class="role-ai">AI 分析與建議 #1</span>
+    檢視期中程式碼後，發現三個主要升級空間：
+    <ul>
+      <li><strong>底層資料結構不足</strong>：期中僅用 <span class="code">activeVehicles.find()</span> 線性搜尋 O(N)，建議手寫 <span class="code">ParkingHashTable</span>（Separate Chaining 處理碰撞）將入場查重與出場查詢降至 O(1)，並新增 16 桶即時視覺化面板。</li>
+      <li><strong>車位與進階功能擴充</strong>：加入 <span class="code">SlotMinHeap</span> O(log N) 自動配最近空位與 2D 互動平面圖、<span class="code">HistoryLinkedList + MergeSort</span> 排序歷史紀錄、<span class="code">EntryQueue</span> 入口 FIFO 排隊、<span class="code">OperationStack</span> 一鍵 Undo、<span class="code">PlateTrie</span> O(L) 車牌前綴搜尋，以及 VIP/黑名單 <span class="code">Set</span>。</li>
+      <li><strong>真實影像辨識與模組化</strong>：將單檔 HTML 拆分為 <span class="code">dataStructures.js</span>、<span class="code">billingEngine.js</span>、<span class="code">ocrScanner.js</span>、<span class="code">app.js</span>，並整合 Tesseract.js 真實 OCR 與 LocalStorage 持久化。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="turn">
+  <div class="user-msg">
+    <span class="role-user">學生提問 #2</span>
+    <strong>六大資料結構核心實作與計費規則擴充</strong><br>
+    「請幫我用純 JavaScript 手寫這六種資料結構，每個方法加上清楚的中文註解與時間複雜度說明（方便我做 30% 的程式碼講解／流程圖），並且在計費引擎保留凌晨 01:00 跨日分段計費，同時加入 15 分鐘免費緩衝期與 VIP 月租免繳功能。」
+  </div>
+  <div class="ai-msg">
+    <span class="role-ai">AI 實作成果 #2</span>
+    已完成 <span class="code">js/dataStructures.js</span> 與 <span class="code">js/billingEngine.js</span>：
+    <ul>
+      <li><span class="code">ParkingHashTable</span>：以質數 31 多項式滾動雜湊將車牌映至 16 個桶，提供 <span class="code">has()</span>、<span class="code">get()</span>、<span class="code">insert()</span>、<span class="code">delete()</span> 與 <span class="code">getBucketsSnapshot()</span> 視覺化快照。</li>
+      <li><span class="code">SlotMinHeap</span>：實作 <span class="code">_bubbleUp()</span> 與 <span class="code">_sinkDown()</span>，支援 <span class="code">extractMinSlot()</span> 分配 <span class="code">A-01~A-30 / M-01~M-50</span> 及 <span class="code">releaseSlot()</span> 歸還。</li>
+      <li><span class="code">BillingEngine.calculateParkingFee()</span>：優先判定 VIP（$0）與 ≤15 分鐘緩衝期（$0），其餘依 <span class="code">getNext1AMBoundary()</span> 切算跨日週期（機車 $10/時上限 $30；汽車 $120/次）。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="turn">
+  <div class="user-msg">
+    <span class="role-user">學生提問 #3</span>
+    <strong>整合真實 OCR 與強化「阻擋重複入場 / 不在場出場」視覺反饋</strong><br>
+    「期中版本阻擋重複入場或不在場出場時，只有右下角一個小通知，拍 Demo 影片時不夠明顯；另外我希望真的能用圖片或鏡頭做車牌 OCR 辨識，同時怕拍片時鏡頭對焦失敗，希望也有穩定的 OCR 實測功能。」
+  </div>
+  <div class="ai-msg">
+    <span class="role-ai">AI 實作成果 #3</span>
+    已完成 <span class="code">js/ocrScanner.js</span>、<span class="code">js/app.js</span> 與 <span class="code">index.html</span>：
+    <ul>
+      <li><strong>三軌真實 OCR 管線</strong>：支援 Webcam 即時拍照辨識、上傳照片辨識，以及「生成車牌影像並送入真實 Tesseract OCR 管線」，內建 <span class="code">preprocessCanvas()</span> 灰階二值化與 <span class="code">extractTaiwanPlate()</span> 台灣車牌正規化。</li>
+      <li><strong>強化異常阻擋警報</strong>：撰寫 <span class="code">triggerBlockedAlert()</span>，觸發重複入場（<span class="code">DUPLICATE_ENTRY</span>）、不在場出場（<span class="code">NOT_IN_LOT</span>）或黑名單攔截時，強制鎖閉柵欄、卡片震動閃紅框、彈出高對比紅色攔截橫幅、播放雙頻低音警報並記錄至 <span class="code">OperationStack</span>。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="turn">
+  <div class="user-msg">
+    <span class="role-user">學生提問 #4</span>
+    <strong>自動化驗證與期末繳交文件整理</strong><br>
+    「請幫我測試所有資料結構、跨 01:00 計費邊界與網頁畫面渲染是否都正常，並把專案說明 README、製作理念、流程圖與程式碼講解逐字稿、Demo 拍片腳本整理完成。」
+  </div>
+  <div class="ai-msg">
+    <span class="role-ai">AI 驗證結果 #4</span>
+    <ul>
+      <li><strong>Node.js 核心單元測試</strong>：驗證 HashTable 重複阻擋與刪除、MinHeap 取出與歸還、BillingEngine（15 分鐘緩衝 $0、機車跨 01:00 計 $50、汽車跨 01:00 計 $240、VIP $0）、Trie 前綴搜尋、Queue FIFO、Stack LIFO 與 MergeSort，全部 <strong>PASS</strong>。</li>
+      <li><strong>語法與無頭瀏覽器 DOM 驗證</strong>：四支 JS 檔語法檢查通過；以無頭瀏覽器實際載入 <span class="code">index.html</span>，確認初始 4 輛場內車、16 個雜湊桶、A-01 車位與歷史紀錄均正確渲染無誤。</li>
+      <li><strong>文件與 Git 倉庫</strong>：完成 <span class="code">README.md</span> 與四份 PDF 繳交輔助文件，並協助初始化本地 Git 倉庫以利推送至 GitHub。</li>
+    </ul>
+  </div>
+</div>
+
+<div class="tip">
+  <strong>加分小提示：</strong>本文件已整理完整人機協作脈絡，可直接作為表單「AI對話（10%）」之 PDF 檔案上傳；若希望更加豐富，亦可將實際對話視窗截圖 2~3 張合併附於本文件後方。
+</div>
+
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>115-1 資料結構期末作業 — 程式流程圖藍圖與程式碼講解逐字稿</title>
+<style>
+  @page { size: A4; margin: 14mm 14mm 14mm 14mm; }
+  body { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; color: #1e293b; line-height: 1.55; font-size: 9.8pt; margin: 0; }
+  .header { border-bottom: 3px solid #0f766e; padding-bottom: 8px; margin-bottom: 14px; }
+  .header h1 { margin: 0 0 4px 0; font-size: 18pt; color: #0f172a; }
+  .header .sub { font-size: 10pt; color: #0f766e; font-weight: bold; }
+  .notice { background: #fef3c7; border: 1px solid #f59e0b; border-left: 5px solid #d97706; padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; font-size: 9.2pt; }
+  h2 { font-size: 12.5pt; color: #0f172a; border-left: 5px solid #0f766e; padding: 3px 10px; background: #f0fdfa; margin: 14px 0 8px 0; }
+  h3 { font-size: 10.5pt; color: #0f766e; margin: 10px 0 4px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px 0; font-size: 8.8pt; }
+  th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #ccfbf1; color: #134e4a; }
+  .code { font-family: Consolas, monospace; background: #e2e8f0; padding: 1px 4px; border-radius: 3px; font-size: 8.5pt; color: #0f172a; }
+  .flow-box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #ffffff; margin: 8px 0; }
+  .script-box { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid #0284c7; padding: 8px 12px; border-radius: 6px; margin: 6px 0 10px 0; font-size: 9.2pt; }
+  .page-break { page-break-before: always; }
+  svg { width: 100%; height: auto; display: block; margin: 4px auto; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>程式流程圖繪製藍圖 ＆ 程式碼講解完整逐字稿（30%）</h1>
+  <div class="sub">115-1 資料結構期末作業 — 涵蓋所有方法名稱、方法功能與資料（車牌、車位、時間、金額）流動路徑</div>
+</div>
+
+<div class="notice">
+  <strong>重要繳交提醒（二擇一即可拿滿 30%）：</strong><br>
+  • <strong>方案 A（推薦！程式碼講解影片）</strong>：開啟 VS Code 畫面並錄影講解下方第 3 頁的逐字稿，上傳 YouTube（不公開）或雲端硬碟，再將連結貼入 <span class="code">02_程式碼講解影片連結繳交版.html</span> 存成 PDF 上傳表單。<br>
+  • <strong>方案 B（手繪紙筆流程圖）</strong>：表單規定「流程圖需以紙筆完成」，請直接<strong>照著本文件第 1～2 頁的標準符號與方法名稱手繪在紙上</strong>，拍照貼進 Word 或存成 PDF 上傳即可！
+</div>
+
+<h2>一、模組一＆二：偵測車牌入場 (4%) ＋ 阻擋重複入場 (4%)</h2>
+<div class="flow-box">
+  <svg viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+      </marker>
+    </defs>
+    <!-- Start -->
+    <rect x="20" y="15" width="130" height="36" rx="18" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+    <text x="85" y="38" text-anchor="middle" font-size="11" font-weight="bold" fill="#14532d">開始：車輛抵達入口</text>
+    <line x1="150" y1="33" x2="185" y2="33" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <!-- OCR / Input -->
+    <polygon points="200,15 390,15 375,51 185,51" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+    <text x="288" y="30" text-anchor="middle" font-size="10" font-weight="bold" fill="#0c4a6e">輸入/OCR偵測車牌與車種</text>
+    <text x="288" y="44" text-anchor="middle" font-size="9" fill="#0369a1">OCRScanner.recognizeCanvas()</text>
+    <line x1="382" y1="33" x2="420" y2="33" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <!-- normalizePlate -->
+    <rect x="420" y="13" width="165" height="40" rx="5" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
+    <text x="502" y="30" text-anchor="middle" font-size="10" font-weight="bold" fill="#0f172a">simulateEntry()</text>
+    <text x="502" y="44" text-anchor="middle" font-size="9" fill="#475569">normalizePlate() 清洗 plate</text>
+    <line x1="585" y1="33" x2="620" y2="33" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <!-- Blacklist diamond -->
+    <polygon points="685,8 750,33 685,58 620,33" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+    <text x="685" y="31" text-anchor="middle" font-size="9" font-weight="bold" fill="#78350f">黑名單?</text>
+    <text x="685" y="43" text-anchor="middle" font-size="8" fill="#92400e">blacklistSet.has</text>
+
+    <!-- Down from blacklist NO -->
+    <line x1="685" y1="58" x2="685" y2="95" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+    <text x="695" y="80" font-size="9" fill="#16a34a" font-weight="bold">否</text>
+
+    <!-- Duplicate check diamond -->
+    <polygon points="685,95 755,130 685,165 615,130" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+    <text x="685" y="124" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#7f1d1d">已在場內?</text>
+    <text x="685" y="137" text-anchor="middle" font-size="8.2" fill="#991b1b">parkingHashTable</text>
+    <text x="685" y="148" text-anchor="middle" font-size="8.2" fill="#991b1b">.has(plate) O(1)</text>
+
+    <!-- YES -> Blocked Alert -->
+    <line x1="615" y1="130" x2="545" y2="130" stroke="#dc2626" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="580" y="122" font-size="9.5" fill="#dc2626" font-weight="bold">是(重複!)</text>
+
+    <rect x="315" y="105" width="230" height="50" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+    <text x="430" y="123" text-anchor="middle" font-size="10" font-weight="bold" fill="#991b1b">triggerBlockedAlert('DUPLICATE_ENTRY')</text>
+    <text x="430" y="137" text-anchor="middle" font-size="8.8" fill="#7f1d1d">closeGate() 鎖門 + 紅框警報 + 警報音</text>
+    <text x="430" y="149" text-anchor="middle" font-size="8.5" fill="#7f1d1d">operationStack.push() 寫入異常稽核</text>
+    <line x1="315" y1="130" x2="175" y2="130" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arr)"/>
+    <rect x="35" y="112" width="140" height="36" rx="18" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+    <text x="105" y="134" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#991b1b">結束：阻擋重複入場</text>
+
+    <!-- NO -> MinHeap extract -->
+    <line x1="685" y1="165" x2="685" y2="200" stroke="#16a34a" stroke-width="1.8" marker-end="url(#arr)"/>
+    <text x="695" y="186" font-size="9.5" fill="#16a34a" font-weight="bold">否(合法新車)</text>
+
+    <rect x="530" y="200" width="220" height="44" rx="5" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+    <text x="640" y="218" text-anchor="middle" font-size="10" font-weight="bold" fill="#14532d">carSlotHeap / motoSlotHeap</text>
+    <text x="640" y="233" text-anchor="middle" font-size="9" fill="#166534">.extractMinSlot() → 取得最近空位 slotId</text>
+    <line x1="530" y1="222" x2="495" y2="222" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <!-- Insert HashTable & Trie & Stack -->
+    <rect x="245" y="194" width="250" height="56" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="370" y="211" text-anchor="middle" font-size="9.8" font-weight="bold" fill="#1e3a8a">寫入核心資料結構</text>
+    <text x="370" y="225" text-anchor="middle" font-size="8.8" fill="#1e40af">1. parkingHashTable.insert(plate, record)</text>
+    <text x="370" y="237" text-anchor="middle" font-size="8.8" fill="#1e40af">2. plateTrie.insert(plate) &amp; operationStack.push()</text>
+    <line x1="245" y1="222" x2="210" y2="222" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <!-- Open Gate & Render -->
+    <rect x="20" y="194" width="190" height="56" rx="5" fill="#ecfeff" stroke="#0891b2" stroke-width="1.8"/>
+    <text x="115" y="211" text-anchor="middle" font-size="9.8" font-weight="bold" fill="#164e63">openGateWithAutoClose()</text>
+    <text x="115" y="225" text-anchor="middle" font-size="8.8" fill="#155e75">升起柵門 + saveStateToStorage()</text>
+    <text x="115" y="237" text-anchor="middle" font-size="8.8" fill="#155e75">renderAll() 更新地圖與雜湊視覺化</text>
+    <line x1="115" y1="250" x2="115" y2="276" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+    <rect x="45" y="276" width="140" height="34" rx="17" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+    <text x="115" y="297" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14532d">結束：放行入場</text>
+  </svg>
+</div>
+
+<h2>二、模組三～五：偵測出場 (4%) ＋ 阻擋不在場出場 (4%) ＋ 結算時間與金額 (4%)</h2>
+<div class="flow-box">
+  <svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg">
+    <rect x="20" y="15" width="130" height="36" rx="18" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+    <text x="85" y="38" text-anchor="middle" font-size="11" font-weight="bold" fill="#78350f">開始：車輛抵達出口</text>
+    <line x1="150" y1="33" x2="185" y2="33" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <polygon points="200,15 395,15 380,51 185,51" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+    <text x="290" y="30" text-anchor="middle" font-size="10" font-weight="bold" fill="#0c4a6e">出場辨識車牌 plate</text>
+    <text x="290" y="44" text-anchor="middle" font-size="9" fill="#0369a1">simulateExitLookup(plate)</text>
+    <line x1="387" y1="33" x2="430" y2="33" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <!-- HashTable get diamond -->
+    <polygon points="525,6 620,33 525,60 430,33" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+    <text x="525" y="29" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#7f1d1d">場內有紀錄?</text>
+    <text x="525" y="42" text-anchor="middle" font-size="8.2" fill="#991b1b">parkingHashTable.get(plate)</text>
+
+    <!-- NO -> Not in lot blocked -->
+    <line x1="620" y1="33" x2="650" y2="33" stroke="#dc2626" stroke-width="2"/>
+    <line x1="650" y1="33" x2="650" y2="82" stroke="#dc2626" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="660" y="60" font-size="9" fill="#dc2626" font-weight="bold">否(null)</text>
+
+    <rect x="525" y="82" width="225" height="52" rx="5" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+    <text x="637" y="100" text-anchor="middle" font-size="9.8" font-weight="bold" fill="#991b1b">triggerBlockedAlert('NOT_IN_LOT')</text>
+    <text x="637" y="114" text-anchor="middle" font-size="8.6" fill="#7f1d1d">鎖定出場柵門 + LED攔截警報</text>
+    <text x="637" y="126" text-anchor="middle" font-size="8.6" fill="#7f1d1d">阻擋不在場車牌出場 → 結束</text>
+
+    <!-- YES -> BillingEngine -->
+    <line x1="525" y1="60" x2="525" y2="95" stroke="#16a34a" stroke-width="1.8"/>
+    <line x1="525" y1="95" x2="475" y2="95" stroke="#16a34a" stroke-width="1.8" marker-end="url(#arr)"/>
+    <text x="495" y="88" font-size="9" fill="#16a34a" font-weight="bold">是(回傳vehicle)</text>
+
+    <rect x="215" y="74" width="260" height="58" rx="5" fill="#fefce8" stroke="#ca8a04" stroke-width="2"/>
+    <text x="345" y="92" text-anchor="middle" font-size="10" font-weight="bold" fill="#713f12">BillingEngine.calculateParkingFee()</text>
+    <text x="345" y="106" text-anchor="middle" font-size="8.8" fill="#854d0e">輸入: type, entryTime, exitTime, isVip</text>
+    <text x="345" y="119" text-anchor="middle" font-size="8.8" fill="#854d0e">依 01:00 切點拆段 → 產出 totalMinutes, totalFee</text>
+    <line x1="215" y1="103" x2="175" y2="103" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <polygon points="35,82 175,82 162,124 22,124" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="98" y="100" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#0c4a6e">顯示結算明細卡</text>
+    <text x="98" y="114" text-anchor="middle" font-size="8.5" fill="#0369a1">renderBillingDetailCard()</text>
+
+    <line x1="98" y1="124" x2="98" y2="162" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <rect x="20" y="162" width="205" height="44" rx="5" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+    <text x="122" y="180" text-anchor="middle" font-size="10" font-weight="bold" fill="#14532d">confirmPaymentAndOpenGate()</text>
+    <text x="122" y="195" text-anchor="middle" font-size="8.8" fill="#166534">讀取 pendingCheckoutCalc 確認繳費</text>
+    <line x1="225" y1="184" x2="265" y2="184" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <rect x="265" y="156" width="275" height="62" rx="5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+    <text x="402" y="172" text-anchor="middle" font-size="9.8" font-weight="bold" fill="#1e3a8a">同步更新四大資料結構</text>
+    <text x="402" y="186" text-anchor="middle" font-size="8.6" fill="#1e40af">1. parkingHashTable.delete(plate) &amp; plateTrie.delete(plate)</text>
+    <text x="402" y="199" text-anchor="middle" font-size="8.6" fill="#1e40af">2. carSlotHeap/motoSlotHeap.releaseSlot(slotId)</text>
+    <text x="402" y="211" text-anchor="middle" font-size="8.6" fill="#1e40af">3. historyLinkedList.prepend(record) &amp; operationStack.push()</text>
+    <line x1="540" y1="187" x2="575" y2="187" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <rect x="575" y="162" width="170" height="50" rx="5" fill="#ecfeff" stroke="#0891b2" stroke-width="1.8"/>
+    <text x="660" y="180" text-anchor="middle" font-size="9.8" font-weight="bold" fill="#164e63">openGateWithAutoClose()</text>
+    <text x="660" y="194" text-anchor="middle" font-size="8.6" fill="#155e75">升起出口柵門 + 持久化</text>
+    <text x="660" y="206" text-anchor="middle" font-size="8.6" fill="#155e75">renderAll() 更新營收表</text>
+
+    <line x1="660" y1="212" x2="660" y2="255" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)"/>
+    <rect x="580" y="255" width="160" height="36" rx="18" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+    <text x="660" y="277" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#14532d">結束：完成結算放行</text>
+  </svg>
+</div>
+
+<div class="page-break"></div>
+
+<h2>三、其他進階功能資料流對照表（加分項目 10%）</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width:18%;">進階功能</th>
+      <th style="width:28%;">呼叫方法鏈（方法 → 方法）</th>
+      <th style="width:24%;">流動之關鍵資料</th>
+      <th style="width:30%;">方法功能說明</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>真實 OCR 影像辨識</strong></td>
+      <td><span class="code">handleUploadPlateImage()</span> / <span class="code">runRealOcrDemoScan()</span> → <span class="code">OCRScanner.preprocessCanvas()</span> → <span class="code">recognizeCanvas()</span> → <span class="code">extractTaiwanPlate()</span> → <span class="code">applyOcrResultToUI()</span></td>
+      <td>圖片/Video 影格 → 灰階像素陣列 → 原始字串 <span class="code">rawText</span> → 正規化車牌 <span class="code">plate</span> ＋ 信心度 <span class="code">confidence</span></td>
+      <td>先做灰階二值化提升辨識率，再交給 Tesseract.js 解析文字，最後以台灣車牌正則式過濾雜訊並回填至輸入框與監視器 HUD。</td>
+    </tr>
+    <tr>
+      <td><strong>入口排隊佇列 (Queue)</strong></td>
+      <td><span class="code">enqueueCurrentVehicle()</span> → <span class="code">entryQueue.enqueue()</span><br><span class="code">processNextQueuedVehicle()</span> → <span class="code">entryQueue.dequeue()</span> → <span class="code">simulateEntry()</span></td>
+      <td>排隊物件 <span class="code">{ plate, type, queuedAt }</span> 由 <span class="code">rear</span> 進、由 <span class="code">front</span> 出</td>
+      <td>以鏈結實作 FIFO 佇列，確保尖峰時刻多輛車依先後順序進場並進入標準入場檢查流程。</td>
+    </tr>
+    <tr>
+      <td><strong>一鍵復原 (Stack Undo)</strong></td>
+      <td><span class="code">undoLastOperation()</span> → <span class="code">operationStack.pop()</span> → 撤銷 <span class="code">HashTable / Trie / MinHeap / LinkedList</span> → <span class="code">renderAll()</span></td>
+      <td>操作封包 <span class="code">{ action, undoPayload: { vehicleRecord, historyId } }</span></td>
+      <td>彈出最近一筆可復原之進出場紀錄，自動回復車位、在場名單與營收金額。</td>
+    </tr>
+    <tr>
+      <td><strong>前綴樹搜尋 (Trie)</strong></td>
+      <td><span class="code">handleTrieSearchInput(val)</span> → <span class="code">plateTrie.searchByPrefix(prefix)</span> → <span class="code">renderActiveVehiclesTable()</span></td>
+      <td>前綴字串 <span class="code">prefix</span> → 符合之車牌陣列 <span class="code">matchedPlates[]</span></td>
+      <td>依字元逐層走訪前綴樹並 DFS 蒐集所有匹配車牌，以 O(L) 即時篩選場內列表。</td>
+    </tr>
+    <tr>
+      <td><strong>歷史合併排序 (MergeSort)</strong></td>
+      <td><span class="code">changeHistorySort(mode)</span> → <span class="code">historyLinkedList.getSortedArray()</span> → <span class="code">HistoryLinkedList.mergeSort()</span></td>
+      <td>雙向鏈結串列節點 → 陣列分治拆半 → 排序後紀錄陣列</td>
+      <td>使用 O(N log N) 合併排序，支援依最新出場、金額由高到低、停留時間最久即時重排並可匯出 CSV。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>四、「程式碼講解影片」完整逐字稿（直接照唸即可滿分 30%）</h2>
+
+<div class="script-box">
+  <strong>【開場：架構與檔案介紹（約 30 秒）】</strong><br>
+  「老師好，我是［班級 學號 姓名］。接下來我將講解這份資料結構期末專案的程式碼架構，以及<strong>車牌字串、車位編號、時間與金額等資料是如何在各個方法之間流動的</strong>。相較於期中單一 HTML 檔案，期末我拆成四個模組：<span class="code">dataStructures.js</span> 手寫六大資料結構、<span class="code">billingEngine.js</span> 負責凌晨一點跨日計費、<span class="code">ocrScanner.js</span> 負責 Tesseract.js 真實 OCR，以及 <span class="code">app.js</span> 負責串接流程。」
+</div>
+
+<div class="script-box">
+  <strong>【一段：偵測車牌入場 ＋ 阻擋重複入場（對應 4% + 4%）】</strong><br>
+  「首先看到 <span class="code">ocrScanner.js</span> 的 <span class="code">recognizeCanvas()</span>：圖片或鏡頭影格進入後，會先交給 <span class="code">preprocessCanvas()</span> 轉成灰階高對比，再透過 Tesseract 辨識出原始文字，傳入 <span class="code">extractTaiwanPlate()</span> 用正規表達式萃取出標準車牌字串 <span class="code">plate</span>，接著透過 <span class="code">applyOcrResultToUI()</span> 填入輸入框。<br>
+  點擊進場後，資料流入 <span class="code">app.js</span> 的 <span class="code">simulateEntry()</span>：第一關先呼叫 <span class="code">normalizePlate()</span> 清洗格式並用 <span class="code">blacklistSet.has(plate)</span> 檢查黑名單；第二關呼叫 <span class="code">parkingHashTable.has(plate)</span>，這裡會進入 <span class="code">dataStructures.js</span> 的 <span class="code">hash(plate)</span> 用多項式滾動雜湊算出桶號 <span class="code">bucketIndex</span> 並檢查鏈結串列，平均只要 O(1)。<strong>如果回傳 true，代表車牌已在場內，程式立刻流向 <span class="code">triggerBlockedAlert('DUPLICATE_ENTRY')</span>，鎖死柵欄、跳出紅框警報並把異常寫入 <span class="code">operationStack</span>，成功阻擋重複入場。</strong><br>
+  若回傳 false，代表合法新車，程式會呼叫 <span class="code">carSlotHeap</span> 或 <span class="code">motoSlotHeap</span> 的 <span class="code">extractMinSlot()</span>，以 O(log N) 取出編號最小的空車位字串 <span class="code">assignedSlot</span>（例如 A-01），接著把 <span class="code">plate、type、entryTime、slotId</span> 打包成 <span class="code">vehicleRecord</span> 物件，依序傳進 <span class="code">parkingHashTable.insert()</span>、<span class="code">plateTrie.insert()</span> 與 <span class="code">operationStack.push()</span>，最後呼叫 <span class="code">openGateWithAutoClose()</span> 升起柵欄並 <span class="code">renderAll()</span> 更新地圖與 16 桶雜湊視覺化。」
+</div>
+
+<div class="script-box">
+  <strong>【二段：偵測車牌出場 ＋ 阻擋不在場車牌出場 ＋ 結算時間與金額（對應 4% + 4% + 4%）】</strong><br>
+  「接下來看離場流程，入口點是 <span class="code">app.js</span> 的 <span class="code">simulateExitLookup(plate)</span>。車牌字串 <span class="code">plate</span> 會傳進 <span class="code">parkingHashTable.get(plate)</span> 進行 O(1) 查詢。<strong>如果回傳 <span class="code">null</span>，代表該車牌根本不在場內，程式立刻跳轉至 <span class="code">triggerBlockedAlert('NOT_IN_LOT')</span> 鎖住出口柵欄並跳出警報，達成阻擋不在場車牌出場。</strong><br>
+  若成功取出 <span class="code">vehicle</span> 物件，程式會將 <span class="code">vehicle.type、entryTime、exitTime、isVip</span> 傳遞給 <span class="code">billingEngine.js</span> 的 <span class="code">calculateParkingFee()</span>。這個方法會先判斷 VIP 免繳與 15 分鐘緩衝期；若需計費，就用迴圈不斷呼叫 <span class="code">getNext1AMBoundary()</span> 找下一個凌晨 01:00 切點，把每段時數與金額（機車每小時 10 元上限 30、汽車計次 120）累加得到 <span class="code">totalMinutes、cross1AMCount、segments、totalFee</span>，回傳存進 <span class="code">pendingCheckoutCalc</span> 並呼叫 <span class="code">renderBillingDetailCard()</span> 顯示給駕駛。<br>
+  按下繳費放行後進入 <span class="code">confirmPaymentAndOpenGate()</span>，資料會同步流向四個結構：<span class="code">parkingHashTable.delete(plate)</span> 與 <span class="code">plateTrie.delete(plate)</span> 移除在場紀錄、<span class="code">releaseSlot(slotId)</span> 把空位放回最小堆積、<span class="code">historyLinkedList.prepend()</span> 把收據寫入雙向鏈結串列頭端，最後 <span class="code">operationStack.push()</span> 記帳、開柵欄並更新總營收。」
+</div>
+
+<div class="script-box">
+  <strong>【三段：其他加分資料結構功能（對應 10%）】</strong><br>
+  「最後補充四個資料結構加分功能：第一，<span class="code">enqueueCurrentVehicle()</span> 與 <span class="code">processNextQueuedVehicle()</span> 透過 <span class="code">EntryQueue</span> 實現入口 FIFO 排隊進場；第二，<span class="code">undoLastOperation()</span> 透過 <span class="code">operationStack.pop()</span> 彈出上一步操作封包，一鍵還原誤按的進出場紀錄；第三，<span class="code">handleTrieSearchInput()</span> 透過 <span class="code">PlateTrie.searchByPrefix()</span> 實現 O(L) 車牌前綴搜尋；第四，<span class="code">historyLinkedList.getSortedArray()</span> 呼叫手寫的 <span class="code">mergeSort()</span> 依時間、金額或時數做 O(N log N) 排序。以上是我的程式碼流程講解，謝謝老師！」
+</div>
+
+</body>
+</html>
