@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>115-1 資料結構期末作業 — 紙筆手繪流程圖 A4 轉繪範本（30%）</title>
+<style>
+  @page { size: A4 portrait; margin: 10mm 10mm 10mm 10mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    color: #0f172a; margin: 0; padding: 0; background: #ffffff;
+  }
+  .page {
+    width: 190mm; min-height: 274mm; margin: 0 auto;
+    display: flex; flex-direction: column;
+    page-break-after: always;
+  }
+  .page:last-child { page-break-after: auto; }
+  .header {
+    border-bottom: 2.5px solid #0f172a; padding-bottom: 6px; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: flex-end;
+  }
+  .header h1 { margin: 0; font-size: 14.5pt; color: #0f172a; }
+  .header .badge {
+    background: #0f172a; color: #fff; font-size: 9pt; font-weight: bold;
+    padding: 3px 10px; border-radius: 12px;
+  }
+  .legend {
+    display: flex; gap: 14px; justify-content: center; align-items: center;
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px;
+    padding: 5px 10px; margin-bottom: 8px; font-size: 8.5pt; color: #334155;
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+  .tip {
+    margin-top: auto; background: #fefce8; border: 1px dashed #ca8a04;
+    padding: 6px 10px; border-radius: 6px; font-size: 8.5pt; color: #713f12;
+  }
+  svg { width: 100%; height: auto; display: block; }
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1: 入場 + 阻擋重複入場 (4% + 4%) ==================== -->
+<div class="page">
+  <div class="header">
+    <div>
+      <h1>圖一：偵測車牌入場 ＆ 阻擋重複入場流程圖</h1>
+      <div style="font-size:9pt; color:#475569; margin-top:2px;">對應評分：偵測車牌入場 (4%) ＋ 阻擋重複入場 (4%) ＋ 黑名單管控（直接照畫在第一張 A4 紙上）</div>
+    </div>
+    <span class="badge">第 1 頁 / 共 3 頁</span>
+  </div>
+
+  <div class="legend">
+    <span><strong>標準符號（依老師參考連結）：</strong></span>
+    <span class="legend-item"><svg style="width:28px;height:14px" viewBox="0 0 28 14"><rect x="1" y="1" width="26" height="12" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/></svg>開始 / 結束</span>
+    <span class="legend-item"><svg style="width:28px;height:14px" viewBox="0 0 28 14"><polygon points="5,1 27,1 23,13 1,13" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/></svg>輸入 / 輸出</span>
+    <span class="legend-item"><svg style="width:26px;height:14px" viewBox="0 0 26 14"><rect x="1" y="1" width="24" height="12" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/></svg>處理（方法名＋功能）</span>
+    <span class="legend-item"><svg style="width:22px;height:14px" viewBox="0 0 22 14"><polygon points="11,1 21,7 11,13 1,7" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/></svg>條件判斷</span>
+  </div>
+
+  <svg viewBox="0 0 740 885" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#1e293b"/>
+      </marker>
+      <marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626"/>
+      </marker>
+    </defs>
+
+    <!-- 1. Start -->
+    <rect x="145" y="10" width="220" height="40" rx="20" fill="#dcfce7" stroke="#16a34a" stroke-width="2.2"/>
+    <text x="255" y="35" text-anchor="middle" font-size="13" font-weight="bold" fill="#14532d">開始：車輛抵達入口車道</text>
+    <line x1="255" y1="50" x2="255" y2="78" stroke="#1e293b" stroke-width="2" marker-end="url(#a1)"/>
+
+    <!-- 2. Input -->
+    <polygon points="105,78 430,78 405,126 80,126" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+    <text x="255" y="99" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0c4a6e">輸入：鏡頭畫面 / 上傳車牌圖片 / 輸入框</text>
+    <text x="255" y="116" text-anchor="middle" font-size="11" fill="#0369a1">取得車種 type 與原始影像或車牌字串</text>
+    <line x1="255" y1="126" x2="255" y2="154" stroke="#1e293b" stroke-width="2" marker-end="url(#a1)"/>
+
+    <!-- 3. OCR -->
+    <rect x="60" y="154" width="390" height="58" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <text x="255" y="176" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">方法：OCRScanner.preprocessCanvas() → recognizeCanvas()</text>
+    <text x="255" y="194" text-anchor="middle" font-size="11" fill="#334155">功能：灰階二值化前處理＋Tesseract OCR，經 extractTaiwanPlate()</text>
+    <text x="255" y="207" text-anchor="middle" font-size="10.5" fill="#0369a1">萃取出標準車牌 plate 並由 normalizePlate() 清洗大寫格式</text>
+    <line x1="255" y1="212" x2="255" y2="242" stroke="#1e293b" stroke-width="2" marker-end="url(#a1)"/>
+
+    <!-- 4. Blacklist Check -->
+    <polygon points="255,242 405,284 255,326 105,284" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+    <text x="255" y="278" text-anchor="middle" font-size="12" font-weight="bold" fill="#78350f">blacklistSet.has(plate)</text>
+    <text x="255" y="295" text-anchor="middle" font-size="11" fill="#92400e">是否在異常黑名單？ (Set O(1))</text>
+
+    <!-- Blacklist YES -->
+    <line x1="405" y1="284" x2="480" y2="284" stroke="#dc2626" stroke-width="2" marker-end="url(#ar1)"/>
+    <text x="440" y="276" text-anchor="middle" font-size="11" font-weight="bold" fill="#dc2626">Yes</text>
+    <rect x="480" y="254" width="240" height="60" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+    <text x="600" y="275" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#991b1b">triggerBlockedAlert('BLACKLIST')</text>
+    <text x="600" y="292" text-anchor="middle" font-size="10.5" fill="#7f1d1d">功能：closeGate() 鎖門＋紅框警報</text>
+    <text x="600" y="306" text-anchor="middle" font-size="10.5" fill="#7f1d1d">寫入 operationStack → 結束</text>
+
+    <!-- Blacklist NO -> Duplicate Check -->
+    <line x1="255" y1="326" x2="255" y2="362" stroke="#1e293b" stroke-width="2" marker-end="url(#a1)"/>
+    <text x="272" y="348" font-size="11" font-weight="bold" fill="#16a34a">No</text>
+
+    <!-- 5. Duplicate Entry Check (CORE 4%) -->
+    <polygon points="255,362 425,412 255,462 85,412" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5"/>
+    <text x="255" y="401" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#7f1d1d">parkingHashTable.has(plate)</text>
+    <text x="255" y="418" text-anchor="middle" font-size="11" fill="#991b1b">雜湊表 O(1) 檢查：車牌已在場內？</text>
+    <text x="255" y="433" text-anchor="middle" font-size="10" fill="#b91c1c">（呼叫 hash(plate) 計算 Bucket 索引）</text>
+
+    <!-- Duplicate YES (4% Block Duplicate Entry) -->
+    <line x1="425" y1="412" x2="480" y2="412" stroke="#dc2626" stroke-width="2.3" marker-end="url(#ar1)"/>
+    <text x="452" y="403" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#dc2626">Yes</text>
+
+    <rect x="480" y="366" width="240" height="92" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+    <text x="600" y="387" text-anchor="middle" font-size="12" font-weight="bold" fill="#991b1b">【阻擋重複入場 4%】</text>
+    <text x="600" y="405" text-anchor="middle" font-size="11" font-weight="bold" fill="#7f1d1d">方法：triggerBlockedAlert()</text>
+    <text x="600" y="422" text-anchor="middle" font-size="10.5" fill="#7f1d1d">功能：closeGate() 強制鎖門、</text>
+    <text x="600" y="436" text-anchor="middle" font-size="10.5" fill="#7f1d1d">紅框震動警報、播雙頻警示音、</text>
+    <text x="600" y="450" text-anchor="middle" font-size="10.5" fill="#7f1d1d">operationStack.push() 記錄稽核</text>
+
+    <line x1="600" y1="458" x2="600" y2="494" stroke="#dc2626" stroke-width="2" marker-end="url(#ar1)"/>
+    <rect x="515" y="494" width="170" height="36" rx="18" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+    <text x="600" y="517" text-anchor="middle" font-size="12" font-weight="bold" fill="#991b1b">結束：拒絕重複入場</text>
+
+    <!-- Duplicate NO -> MinHeap Extract -->
+    <line x1="255" y1="462" x2="255" y2="500" stroke="#1e293b" stroke-width="2" marker-end="url(#a1)"/>
+    <text x="275" y="485" font-size="11.5" font-weight="bold" fill="#16a34a">No（新車）</text>
+
+    <!-- 6. MinHeap Allocate Slot -->
+    <rect x="65" y="500" width="380" height="54" fill="#f0fdf4" stroke="#16a34a" stroke-width="2.2"/>
+    <text x="255" y="521" text-anchor="middle" font-size="12" font-weight="bold" fill="#14532d">方法：carSlotHeap / motoSlotHeap.extractMinSlot()</text>
+    <text x="255" y="540" text-anchor="middle" font-size="11" fill="#166534">功能：最小堆積 O(log N) 取出離入口最近空位 slotId (如 A-03)</text>
+    <line x1="255" y1="554" x2="255" y2="584" stroke="#1e293b" stroke-width="2" marker-end="url(#a1)"/>
+
+    <!-- 7. Slot full check -->
+    <polygon points="255,584 385,622 255,660 125,622" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+    <text x="255" y="618" text-anchor="middle" font-size="12" font-weight="bold" fill="#78350f">assignedSlot == null ?</text>
+    <text x="255" y="634" text-anchor="middle" font-size="10.5" fill="#92400e">（該車種車位已滿？）</text>
+
+    <line x1="385" y1="622" x2="480" y2="622" stroke="#d97706" stroke-width="2" marker-end="url(#a1)"/>
+    <text x="432" y="614" text-anchor="middle" font-size="11" font-weight="bold" fill="#d97706">Yes</text>
+    <rect x="480" y="596" width="240" height="52" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+    <text x="600" y="617" text-anchor="middle" font-size="11" font-weight="bold" fill="#78350f">顯示「車位已滿」鎖門</text>
+    <text x="600" y="635" text-anchor="middle" font-size="10.5" fill="#92400e">引導加入 EntryQueue 排隊 → 結束</text>
+
+    <!-- Slot OK -> Insert DS -->
+    <line x1="255" y1="660" x2="255" y2="692" stroke="#1e293b" stroke-width="2" marker-end="url(#a1)"/>
+    <text x="272" y="680" font-size="11" font-weight="bold" fill="#16a34a">No</text>
+
+    <!-- 8. Write to DS -->
+    <rect x="45" y="692" width="420" height="66" fill="#eff6ff" stroke="#2563eb" stroke-width="2.2"/>
+    <text x="255" y="712" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e3a8a">方法：寫入三大核心資料結構並持久化</text>
+    <text x="255" y="729" text-anchor="middle" font-size="10.8" fill="#1e40af">1. parkingHashTable.insert(plate, record) [O(1) 登記入場時間與車位]</text>
+    <text x="255" y="746" text-anchor="middle" font-size="10.8" fill="#1e40af">2. plateTrie.insert(plate) [O(L)] ＋ operationStack.push('ENTRY') [支援Undo]</text>
+    <line x1="255" y1="758" x2="255" y2="784" stroke="#1e293b" stroke-width="2" marker-end="url(#a1)"/>
+
+    <!-- 9. Output Open Gate -->
+    <polygon points="80,784 455,784 430,828 55,828" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+    <text x="255" y="803" text-anchor="middle" font-size="12" font-weight="bold" fill="#0c4a6e">輸出：openGateWithAutoClose() ＋ saveStateToStorage() ＋ renderAll()</text>
+    <text x="255" y="819" text-anchor="middle" font-size="10.8" fill="#0369a1">綠燈亮起升起電動柵門、高亮 HashTable 桶位並更新 2D 平面車位圖</text>
+    <line x1="255" y1="828" x2="255" y2="848" stroke="#1e293b" stroke-width="2" marker-end="url(#a1)"/>
+
+    <!-- 10. End -->
+    <rect x="165" y="848" width="180" height="34" rx="17" fill="#dcfce7" stroke="#16a34a" stroke-width="2.2"/>
+    <text x="255" y="870" text-anchor="middle" font-size="13" font-weight="bold" fill="#14532d">結束：放行入場</text>
+  </svg>
+
+  <div class="tip">
+    <strong>紙筆繪製小技巧：</strong>用一般原子筆＋尺畫框即可，重點是「<strong>形狀對應標準符號</strong>」、「<strong>菱形要寫 Yes / No</strong>」、「<strong>矩形內要寫出方法名與中文功能</strong>」。
+  </div>
+</div>
+
+<!-- ==================== PAGE 2: 出場 + 阻擋不在場 + 結算時間金額 (4%+4%+4%) ==================== -->
+<div class="page">
+  <div class="header">
+    <div>
+      <h1>圖二：偵測出場、阻擋不在場出場 ＆ 結算時間與金額流程圖</h1>
+      <div style="font-size:9pt; color:#475569; margin-top:2px;">對應評分：偵測車牌出場 (4%) ＋ 阻擋不在場車牌出場 (4%) ＋ 出場結算時間與金額 (4%)（照畫在第二張 A4 紙）</div>
+    </div>
+    <span class="badge">第 2 頁 / 共 3 頁</span>
+  </div>
+
+  <svg viewBox="0 0 740 920" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#1e293b"/>
+      </marker>
+      <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626"/>
+      </marker>
+      <marker id="ab2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#0284c7"/>
+      </marker>
+    </defs>
+
+    <!-- 1. Start -->
+    <rect x="145" y="8" width="220" height="38" rx="19" fill="#fef3c7" stroke="#d97706" stroke-width="2.2"/>
+    <text x="255" y="32" text-anchor="middle" font-size="13" font-weight="bold" fill="#78350f">開始：車輛抵達出口車道</text>
+    <line x1="255" y1="46" x2="255" y2="72" stroke="#1e293b" stroke-width="2" marker-end="url(#a2)"/>
+
+    <!-- 2. Input -->
+    <polygon points="100,72 435,72 410,116 75,116" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+    <text x="255" y="92" text-anchor="middle" font-size="12" font-weight="bold" fill="#0c4a6e">輸入：出口鏡頭辨識 / 輸入出場車牌 plate</text>
+    <text x="255" y="108" text-anchor="middle" font-size="10.8" fill="#0369a1">呼叫 simulateExitLookup(plate) 並取得出場時間 exitTime</text>
+    <line x1="255" y1="116" x2="255" y2="144" stroke="#1e293b" stroke-width="2" marker-end="url(#a2)"/>
+
+    <!-- 3. HashTable get -->
+    <rect x="75" y="144" width="360" height="46" fill="#f8fafc" stroke="#334155" stroke-width="2.2"/>
+    <text x="255" y="164" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">方法：parkingHashTable.get(plate)</text>
+    <text x="255" y="181" text-anchor="middle" font-size="10.8" fill="#334155">功能：計算雜湊桶索引，O(1) 取出在場車輛紀錄 vehicle</text>
+    <line x1="255" y1="190" x2="255" y2="218" stroke="#1e293b" stroke-width="2" marker-end="url(#a2)"/>
+
+    <!-- 4. Not in lot check (CORE 4%) -->
+    <polygon points="255,218 415,264 255,310 95,264" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5"/>
+    <text x="255" y="258" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#7f1d1d">vehicle == null ?</text>
+    <text x="255" y="275" text-anchor="middle" font-size="11" fill="#991b1b">（場內查無該車牌入場紀錄？）</text>
+
+    <!-- YES -> Block not in lot -->
+    <line x1="415" y1="264" x2="475" y2="264" stroke="#dc2626" stroke-width="2.3" marker-end="url(#ar2)"/>
+    <text x="445" y="255" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#dc2626">Yes</text>
+
+    <rect x="475" y="218" width="245" height="90" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5"/>
+    <text x="597" y="239" text-anchor="middle" font-size="12" font-weight="bold" fill="#991b1b">【阻擋不在場車牌出場 4%】</text>
+    <text x="597" y="257" text-anchor="middle" font-size="11" font-weight="bold" fill="#7f1d1d">方法：triggerBlockedAlert('NOT_IN_LOT')</text>
+    <text x="597" y="273" text-anchor="middle" font-size="10.5" fill="#7f1d1d">功能：closeGate() 鎖定出口柵門、</text>
+    <text x="597" y="287" text-anchor="middle" font-size="10.5" fill="#7f1d1d">紅框震動警報、播雙頻警示音、</text>
+    <text x="597" y="301" text-anchor="middle" font-size="10.5" fill="#7f1d1d">operationStack.push() 寫入稽核</text>
+
+    <line x1="597" y1="308" x2="597" y2="338" stroke="#dc2626" stroke-width="2" marker-end="url(#ar2)"/>
+    <rect x="512" y="338" width="170" height="34" rx="17" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+    <text x="597" y="360" text-anchor="middle" font-size="12" font-weight="bold" fill="#991b1b">結束：拒絕異常出場</text>
+
+    <!-- NO -> BillingEngine (CORE 4%) -->
+    <line x1="255" y1="310" x2="255" y2="344" stroke="#1e293b" stroke-width="2" marker-end="url(#a2)"/>
+    <text x="275" y="331" font-size="11" font-weight="bold" fill="#16a34a">No（查獲在場）</text>
+
+    <!-- 5. BillingEngine Entry -->
+    <rect x="55" y="344" width="400" height="50" fill="#fefce8" stroke="#ca8a04" stroke-width="2.2"/>
+    <text x="255" y="364" text-anchor="middle" font-size="12" font-weight="bold" fill="#713f12">【結算時間與金額 4%】BillingEngine.calculateParkingFee()</text>
+    <text x="255" y="382" text-anchor="middle" font-size="10.8" fill="#854d0e">計算總停車分鐘數 totalMinutes、初始化 cursor = entryTime, totalFee = 0</text>
+    <line x1="255" y1="394" x2="255" y2="422" stroke="#1e293b" stroke-width="2" marker-end="url(#a2)"/>
+
+    <!-- 6. VIP or Grace period check -->
+    <polygon points="255,422 425,462 255,502 85,462" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+    <text x="255" y="458" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#78350f">isVip 為真 或 totalMinutes ≤ 15 ?</text>
+    <text x="255" y="474" text-anchor="middle" font-size="10.5" fill="#92400e">（VIP 月租名單 或 15 分鐘免費緩衝期？）</text>
+
+    <!-- YES -> Fee = 0 bypass -->
+    <line x1="425" y1="462" x2="485" y2="462" stroke="#16a34a" stroke-width="2" marker-end="url(#a2)"/>
+    <text x="455" y="454" text-anchor="middle" font-size="11" font-weight="bold" fill="#16a34a">Yes</text>
+    <rect x="485" y="438" width="230" height="48" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+    <text x="600" y="459" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#14532d">設 totalFee = 0（免收費）</text>
+    <text x="600" y="476" text-anchor="middle" font-size="10.5" fill="#166534">產出免費通關明細，跳過計費迴圈</text>
+    <!-- Route right side down to renderBillingDetailCard -->
+    <polyline points="600,486 600,702 455,702" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#a2)"/>
+
+    <!-- NO -> While Loop Cross 01:00 AM -->
+    <line x1="255" y1="502" x2="255" y2="532" stroke="#1e293b" stroke-width="2" marker-end="url(#a2)"/>
+    <text x="272" y="521" font-size="11" font-weight="bold" fill="#334155">No</text>
+
+    <!-- 7. Loop Diamond -->
+    <polygon points="255,532 395,568 255,604 115,568" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+    <text x="255" y="564" text-anchor="middle" font-size="12" font-weight="bold" fill="#0c4a6e">while (cursor &lt; exitTime)</text>
+    <text x="255" y="580" text-anchor="middle" font-size="10.5" fill="#0369a1">還有未結算的停車時段？</text>
+
+    <!-- Loop YES -> Calculate segment -->
+    <line x1="255" y1="604" x2="255" y2="628" stroke="#0284c7" stroke-width="2" marker-end="url(#ab2)"/>
+    <text x="272" y="620" font-size="11" font-weight="bold" fill="#0284c7">Yes</text>
+
+    <rect x="65" y="628" width="380" height="54" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+    <text x="255" y="647" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0c4a6e">方法：getNext1AMBoundary(cursor) 切算凌晨 01:00 跨日段</text>
+    <text x="255" y="663" text-anchor="middle" font-size="10.5" fill="#0369a1">機車：$10/時 (當日上限$30)；汽車：計次$120 → 累加 totalFee</text>
+    <text x="255" y="676" text-anchor="middle" font-size="10.2" fill="#0369a1">記錄分段明細 segments[]，推進指標 cursor = segEnd</text>
+
+    <!-- Loop back arrow on left side -->
+    <polyline points="65,655 25,655 25,568 115,568" fill="none" stroke="#0284c7" stroke-width="2" marker-end="url(#ab2)"/>
+    <text x="42" y="612" font-size="10" font-weight="bold" fill="#0284c7" transform="rotate(-90 42 612)">回到迴圈檢查</text>
+
+    <!-- Loop NO -> Exit loop right-down to renderBillingDetailCard -->
+    <polyline points="395,568 475,568 475,702 455,702" fill="none" stroke="#1e293b" stroke-width="2" marker-end="url(#a2)"/>
+    <text x="442" y="560" font-size="11" font-weight="bold" fill="#1e293b">No（算完）</text>
+
+    <!-- 8. Render Billing Card -->
+    <polygon points="85,698 455,698 430,740 60,740" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+    <text x="255" y="716" text-anchor="middle" font-size="11.8" font-weight="bold" fill="#0c4a6e">輸出：renderBillingDetailCard(pendingCheckoutCalc)</text>
+    <text x="255" y="732" text-anchor="middle" font-size="10.5" fill="#0369a1">顯示進出場時間、停留時數、跨 01:00 次數與應繳總金額 totalFee</text>
+    <line x1="255" y1="740" x2="255" y2="764" stroke="#1e293b" stroke-width="2" marker-end="url(#a2)"/>
+
+    <!-- 9. Confirm Payment & Update 4 Data Structures -->
+    <rect x="40" y="764" width="430" height="66" fill="#eff6ff" stroke="#2563eb" stroke-width="2.2"/>
+    <text x="255" y="783" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e3a8a">方法：confirmPaymentAndOpenGate()（繳費確認並更新資料結構）</text>
+    <text x="255" y="799" text-anchor="middle" font-size="10.6" fill="#1e40af">1. parkingHashTable.delete(plate) [O(1)] ＋ plateTrie.delete(plate) [O(L)]</text>
+    <text x="255" y="814" text-anchor="middle" font-size="10.6" fill="#1e40af">2. releaseSlot(slotId) 歸還 MinHeap [O(log N)] ＋ historyLinkedList.prepend() [O(1)]</text>
+    <line x1="255" y1="830" x2="255" y2="850" stroke="#1e293b" stroke-width="2" marker-end="url(#a2)"/>
+
+    <!-- 10. Open Exit Gate -->
+    <polygon points="85,850 450,850 428,882 63,882" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+    <text x="255" y="870" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#0c4a6e">輸出：openGateWithAutoClose() ＋ renderAll()（開門、更新總營收）</text>
+    <line x1="255" y1="882" x2="255" y2="894" stroke="#1e293b" stroke-width="2" marker-end="url(#a2)"/>
+
+    <!-- 11. End -->
+    <rect x="165" y="894" width="180" height="24" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+    <text x="255" y="910" text-anchor="middle" font-size="12" font-weight="bold" fill="#14532d">結束：完成出場放行</text>
+  </svg>
+</div>
+
+<!-- ==================== PAGE 3: 其他進階資料結構加分功能 (10%) ==================== -->
+<div class="page">
+  <div class="header">
+    <div>
+      <h1>圖三：進階資料結構加分功能流程圖（四大模組）</h1>
+      <div style="font-size:9pt; color:#475569; margin-top:2px;">對應評分：其他功能加分 (10%) — Queue 排隊、Stack 一鍵 Undo、Trie 前綴搜尋、DoublyLinkedList + MergeSort（照畫在第三張 A4 紙）</div>
+    </div>
+    <span class="badge">第 3 頁 / 共 3 頁</span>
+  </div>
+
+  <svg viewBox="0 0 740 900" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#1e293b"/>
+      </marker>
+    </defs>
+
+    <!-- Quadrant dividers -->
+    <rect x="5" y="5" width="358" height="432" rx="10" fill="#fafafa" stroke="#94a3b8" stroke-dasharray="6,4" stroke-width="1.5"/>
+    <rect x="377" y="5" width="358" height="432" rx="10" fill="#fafafa" stroke="#94a3b8" stroke-dasharray="6,4" stroke-width="1.5"/>
+    <rect x="5" y="453" width="358" height="432" rx="10" fill="#fafafa" stroke="#94a3b8" stroke-dasharray="6,4" stroke-width="1.5"/>
+    <rect x="377" y="453" width="358" height="432" rx="10" fill="#fafafa" stroke="#94a3b8" stroke-dasharray="6,4" stroke-width="1.5"/>
+
+    <!-- ===== 3-1: EntryQueue (Top-Left) ===== -->
+    <text x="184" y="28" text-anchor="middle" font-size="13" font-weight="bold" fill="#4338ca">3-1. EntryQueue 入口 FIFO 排隊佇列</text>
+    <rect x="114" y="42" width="140" height="30" rx="15" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+    <text x="184" y="61" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#14532d">開始：多車排隊</text>
+    <line x1="184" y1="72" x2="184" y2="95" stroke="#1e293b" stroke-width="1.8" marker-end="url(#a3)"/>
+
+    <polygon points="62,95 322,95 306,130 46,130" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="184" y="116" text-anchor="middle" font-size="11" font-weight="bold" fill="#0c4a6e">輸入：排隊車牌 plate 與車種 type</text>
+    <line x1="184" y1="130" x2="184" y2="154" stroke="#1e293b" stroke-width="1.8" marker-end="url(#a3)"/>
+
+    <rect x="32" y="154" width="304" height="50" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+    <text x="184" y="174" text-anchor="middle" font-size="11" font-weight="bold" fill="#312e81">方法：enqueueCurrentVehicle()</text>
+    <text x="184" y="191" text-anchor="middle" font-size="10.2" fill="#3730a3">呼叫 entryQueue.enqueue() 以 O(1) 加入佇列尾端</text>
+    <line x1="184" y1="204" x2="184" y2="228" stroke="#1e293b" stroke-width="1.8" marker-end="url(#a3)"/>
+
+    <polygon points="184,228 292,262 184,296 76,262" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+    <text x="184" y="259" text-anchor="middle" font-size="10.8" font-weight="bold" fill="#78350f">entryQueue.isEmpty() ?</text>
+    <text x="184" y="273" text-anchor="middle" font-size="10" fill="#92400e">按放行時佇列為空？</text>
+    <line x1="292" y1="262" x2="340" y2="262" stroke="#d97706" stroke-width="1.6"/>
+    <text x="316" y="254" font-size="9.5" font-weight="bold" fill="#d97706">Yes→提示</text>
+
+    <line x1="184" y1="296" x2="184" y2="320" stroke="#1e293b" stroke-width="1.8" marker-end="url(#a3)"/>
+    <text x="198" y="312" font-size="10" font-weight="bold" fill="#16a34a">No</text>
+
+    <rect x="28" y="320" width="312" height="54" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8"/>
+    <text x="184" y="339" text-anchor="middle" font-size="11" font-weight="bold" fill="#312e81">方法：processNextQueuedVehicle()</text>
+    <text x="184" y="354" text-anchor="middle" font-size="10.2" fill="#3730a3">呼叫 entryQueue.dequeue() [O(1)] 取出隊首車輛</text>
+    <text x="184" y="367" text-anchor="middle" font-size="10.2" fill="#3730a3">交給 simulateEntry() 執行標準入場檢查</text>
+    <line x1="184" y1="374" x2="184" y2="394" stroke="#1e293b" stroke-width="1.8" marker-end="url(#a3)"/>
+
+    <rect x="114" y="394" width="140" height="30" rx="15" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+    <text x="184" y="413" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#14532d">結束：完成排隊放行</text>
+
+    <!-- ===== 3-2: OperationStack Undo (Top-Right) ===== -->
+    <text x="556" y="28" text-anchor="middle" font-size="13" font-weight="bold" fill="#b45309">3-2. OperationStack 一鍵復原 (LIFO Undo)</text>
+    <rect x="486" y="42" width="140" height="30" rx="15" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+    <text x="556" y="61" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#14532d">開始：點擊復原按鈕</text>
+    <line x1="556" y1="72" x2="556" y2="95" stroke="#1e293b" stroke-width="1.8" marker-end="url(#a3)"/>
+
+    <rect x="404" y="95" width="304" height="50" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+    <text x="556" y="114" text-anchor="middle" font-size="11" font-weight="bold" fill="#78350f">方法：undoLastOperation()</text>
+    <text x="556" y="131" text-anchor="middle" font-size="10.2" fill="#92400e">呼叫 operationStack.pop() [O(1)] 彈出最近可復原操作</text>
+    <line x1="556" y1="145" x2="556" y2="170" stroke="#1e293b" stroke-width="1.8" marker-end="url(#a3)"/>
+
+    <polygon points="556,170 676,208 556,246 436,208" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+    <text x="556" y="205" text-anchor="middle" font-size="11" font-weight="bold" fill="#78350f">op.action 類型判斷？</text>
+    <text x="556" y="220" text-anchor="middle" font-size="10" fill="#92400e">（ENTRY 進場 或 EXIT 出場）</text>
+
+    <!-- ENTRY branch left -->
+    <polyline points="436,208 415,208 415,268" fill="none" stroke="#1e293b" stroke-width="1.8" marker-end="url(#a3)"/>
+    <text x="412" y="200" text-anchor="middle" font-size="9.8" font-weight="bold" fill="#0369a1">ENTRY</text>
+    <rect x="392" y="268" width="156" height="62" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+    <text x="470" y="286" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#1e3a8a">撤銷進場紀錄</text>
+    <text x="470" y="301" text-anchor="middle" font-size="9.5" fill="#1e40af">HashTable/Trie.delete()</text>
+    <text x="470" y="316" text-anchor="middle" font-size="9.5" fill="#1e40af">heap.releaseSlot() 還位</text>
+
+    <!-- EXIT branch right -->
+    <polyline points="676,208 696,208 696,268" fill="none" stroke="#1e293b" stroke-width="1.8" marker-end="url(#a3)"/>
+    <text x="698" y="200" text-anchor="middle" font-size="9.8" font-weight="bold" fill="#b45309">EXIT</text>
+    <rect x="562" y="268" width="158" height="62" fill="#fefce8" stroke="#ca8a04" stroke-width="1.6"/>
+    <text x="641" y="286" text-anchor="middle" font-size="10.2" font-weight="bold" fill="#713f12">還原出場車輛</text>
+    <text x="641" y="301" text-anchor="middle" font-size="9.5" fill="#854d0e">寫回 HashTable/Trie/Heap</text>
+    <text x="641" y="316" text-anchor="middle" font-size="9.5" fill="#854d0e">removeByPredicate() 刪收據</text>
+
+    <polyline points="470,330 470,348 556,348 556,356" fill="none" stroke="#1e293b" stroke-width="1.6"/>
+    <polyline points="641,330 641,348 556,348 556,356" fill="none" stroke="#1e293b" stroke-width="1.6" marker-end="url(#a3)"/>
+
+    <polygon points="440,356 688,356 672,384 424,384" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="556" y="374" text-anchor="middle" font-size="10.5" font-weight="bold" fill="#0c4a6e">輸出：saveStateToStorage() ＋ renderAll()</text>
+    <line x1="556" y1="384" x2="556" y2="398" stroke="#1e293b" stroke-width="1.8" marker-end="url(#a3)"/>
+
+    <rect x="486" y="398" width="140" height="28" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+    <text x="556" y="416" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#14532d">結束：完成復原</text>
+
+    <!-- ===== 3-3: PlateTrie Prefix Search (Bottom-Left) ===== -->
+    <text x="184" y="478" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f766e">3-3. PlateTrie 前綴樹 O(L) 車牌搜尋</text>
+    <rect x="114" y="492" width="140" height="30" rx="15" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+    <text x="184" y="511" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#14532d">開始：輸入搜尋前綴</text>
+    <line x1="184" y1="522" x2="184" y2="546" stroke="#1e293b" stroke-width="1.8" marker-end="url(#a3)"/>
+
+    <polygon points="62,546 322,546 306,578 46,578" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="184" y="566" text-anchor="middle" font-size="11" font-weight="bold" fill="#0c4a6e">輸入：前綴關鍵字 prefix (例如 "NA")</text>
+    <line x1="184" y1="578" x2="184" y2="602" stroke="#1e293b" stroke-width="1.8" marker-end="url(#a3)"/>
+
+    <rect x="30" y="602" width="308" height="50" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+    <text x="184" y="622" text-anchor="middle" font-size="11" font-weight="bold" fill="#134e4a">方法：plateTrie.searchByPrefix(prefix)</text>
+    <text x="184" y="639" text-anchor="middle" font-size="10.2" fill="#115e59">功能：依字元逐層走訪 TrieNode 子節點 [O(L)]</text>
+    <line x1="184" y1="652" x2="184" y2="676" stroke="#1e293b" stroke-width="1.8" marker-end="url(#a3)"/>
+
+    <polygon points="184,676 290,710 184,744 78,710" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+    <text x="184" y="707" text-anchor="middle" font-size="10.8" font-weight="bold" fill="#78350f">前綴路徑存在？</text>
+    <text x="184" y="722" text-anchor="middle" font-size="9.8" fill="#92400e">（node.children[ch] 存在）</text>
+    <line x1="290" y1="710" x2="345" y2="710" stroke="#dc2626" stroke-width="1.6"/>
+    <text x="318" y="702" font-size="9.5" font-weight="bold" fill="#dc2626">No→空陣列</text>
+
+    <line x1="184" y1="744" x2="184" y2="768" stroke="#1e293b" stroke-width="1.8" marker-end="url(#a3)"/>
+    <text x="198" y="760" font-size="10" font-weight="bold" fill="#16a34a">Yes</text>
+
+    <rect x="30" y="768" width="308" height="44" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+    <text x="184" y="787" text-anchor="middle" font-size="10.8" font-weight="bold" fill="#134e4a">DFS 蒐集子樹車牌 → renderActiveVehiclesTable()</text>
+    <text x="184" y="803" text-anchor="middle" font-size="10" fill="#115e59">即時篩選並顯示符合前綴的場內車輛清單</text>
+    <line x1="184" y1="812" x2="184" y2="836" stroke="#1e293b" stroke-width="1.8" marker-end="url(#a3)"/>
+
+    <rect x="114" y="836" width="140" height="30" rx="15" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+    <text x="184" y="855" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#14532d">結束：完成搜尋</text>
+
+    <!-- ===== 3-4: DoublyLinkedList + MergeSort (Bottom-Right) ===== -->
+    <text x="556" y="478" text-anchor="middle" font-size="13" font-weight="bold" fill="#0369a1">3-4. HistoryLinkedList ＋ MergeSort 排序</text>
+    <rect x="486" y="492" width="140" height="30" rx="15" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+    <text x="556" y="511" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#14532d">開始：切換排序條件</text>
+    <line x1="556" y1="522" x2="556" y2="546" stroke="#1e293b" stroke-width="1.8" marker-end="url(#a3)"/>
+
+    <polygon points="434,546 694,546 678,578 418,578" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="556" y="566" text-anchor="middle" font-size="10.8" font-weight="bold" fill="#0c4a6e">輸入：排序模式 (最新時間 / 金額最高 / 停最久)</text>
+    <line x1="556" y1="578" x2="556" y2="602" stroke="#1e293b" stroke-width="1.8" marker-end="url(#a3)"/>
+
+    <rect x="400" y="602" width="312" height="48" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="556" y="621" text-anchor="middle" font-size="11" font-weight="bold" fill="#0c4a6e">方法：historyLinkedList.getSortedArray(mode)</text>
+    <text x="556" y="638" text-anchor="middle" font-size="10.2" fill="#0369a1">由雙向鏈結串列轉陣列，傳入 mergeSort(arr, cmp)</text>
+    <line x1="556" y1="650" x2="556" y2="674" stroke="#1e293b" stroke-width="1.8" marker-end="url(#a3)"/>
+
+    <polygon points="556,674 662,708 556,742 450,708" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+    <text x="556" y="705" text-anchor="middle" font-size="10.8" font-weight="bold" fill="#78350f">arr.length ≤ 1 ?</text>
+    <text x="556" y="720" text-anchor="middle" font-size="9.8" fill="#92400e">（遞迴基底條件）</text>
+    <line x1="662" y1="708" x2="718" y2="708" stroke="#16a34a" stroke-width="1.6"/>
+    <text x="690" y="700" font-size="9.5" font-weight="bold" fill="#16a34a">Yes→回傳</text>
+
+    <line x1="556" y1="742" x2="556" y2="764" stroke="#1e293b" stroke-width="1.8" marker-end="url(#a3)"/>
+    <text x="570" y="757" font-size="10" font-weight="bold" fill="#0369a1">No</text>
+
+    <rect x="398" y="764" width="316" height="50" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="556" y="783" text-anchor="middle" font-size="10.8" font-weight="bold" fill="#0c4a6e">方法：mergeSort() 切半遞迴 ＋ _merge() 合併</text>
+    <text x="556" y="799" text-anchor="middle" font-size="10" fill="#0369a1">O(N log N) 穩定排序 → 渲染歷史表 / exportHistoryCSV()</text>
+    <line x1="556" y1="814" x2="556" y2="836" stroke="#1e293b" stroke-width="1.8" marker-end="url(#a3)"/>
+
+    <rect x="486" y="836" width="140" height="30" rx="15" fill="#dcfce7" stroke="#16a34a" stroke-width="1.8"/>
+    <text x="556" y="855" text-anchor="middle" font-size="11.5" font-weight="bold" fill="#14532d">結束：顯示排序/匯出</text>
+  </svg>
+</div>
+
+</body>
+</html>
