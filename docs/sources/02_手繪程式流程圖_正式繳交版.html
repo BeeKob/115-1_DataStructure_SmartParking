@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>115-1 資料結構期末作業 — 紙筆手繪程式流程圖</title>
+<style>
+  @page { size: A4 portrait; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    color: #0f172a; margin: 0; background: #ffffff;
+  }
+  .page {
+    width: 186mm; height: 270mm; margin: 0 auto;
+    display: flex; flex-direction: column;
+    page-break-after: always;
+  }
+  .page:last-child { page-break-after: auto; }
+  .header {
+    border-bottom: 2.5px solid #0f172a; padding-bottom: 6px; margin-bottom: 10px;
+    display: flex; justify-content: space-between; align-items: flex-end;
+  }
+  .header h1 { margin: 0; font-size: 13pt; color: #0f172a; }
+  .header .sub { font-size: 8.5pt; color: #475569; margin-top: 2px; }
+  .badge {
+    background: #0f172a; color: #ffffff; font-size: 8.5pt; font-weight: bold;
+    padding: 3px 10px; border-radius: 12px; white-space: nowrap; flex-shrink: 0; margin-left: 10px;
+  }
+  .img-wrap {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 8px;
+    background: #ffffff; overflow: hidden;
+  }
+  .img-wrap img {
+    max-width: 100%; max-height: 222mm; object-fit: contain; display: block;
+    border-radius: 4px;
+  }
+  .footer {
+    margin-top: 8px; padding: 6px 10px; background: #f8fafc;
+    border: 1px solid #e2e8f0; border-radius: 6px;
+    font-size: 8.5pt; color: #334155;
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="header">
+    <div>
+      <h1>圖一：偵測車牌入場 ＆ 阻擋重複入場流程圖（紙筆手繪）</h1>
+      <div class="sub">115-1 資料結構期末作業 — AI 智慧車牌辨識停車場管理系統（對應評分：偵測車牌入場 4% ＋ 阻擋重複入場 4%）</div>
+    </div>
+    <span class="badge">第 1 頁 / 共 2 頁</span>
+  </div>
+  <div class="img-wrap">
+    <img src="handdrawn_imgs/flowchart_01_entry.jpg" alt="手繪流程圖一：偵測車牌入場與阻擋重複入場">
+  </div>
+  <div class="footer">
+    <strong>核心方法與資料流：</strong><span style="font-family:Consolas,monospace;">OCRScanner.recognizeCanvas()</span>（影像辨識清洗車牌）→ <span style="font-family:Consolas,monospace;">parkingHashTable.has(plate)</span>（O(1) 檢查重複入場）→ 重複則 <span style="font-family:Consolas,monospace;">triggerBlockedAlert()</span> 鎖門警報；合法則 <span style="font-family:Consolas,monospace;">extractMinSlot()</span> 配最近空位並寫入 HashTable/Trie/Stack → <span style="font-family:Consolas,monospace;">openGateWithAutoClose()</span> 放行。
+  </div>
+</div>
+
+<div class="page">
+  <div class="header">
+    <div>
+      <h1>圖二：偵測出場、阻擋不在場出場 ＆ 結算時間與金額流程圖（紙筆手繪）</h1>
+      <div class="sub">115-1 資料結構期末作業 — AI 智慧車牌辨識停車場管理系統（對應評分：偵測出場 4% ＋ 阻擋不在場 4% ＋ 結算時間與金額 4%）</div>
+    </div>
+    <span class="badge">第 2 頁 / 共 2 頁</span>
+  </div>
+  <div class="img-wrap">
+    <img src="handdrawn_imgs/flowchart_02_exit.jpg" alt="手繪流程圖二：偵測車牌出場、阻擋不在場出場與結算時間金額">
+  </div>
+  <div class="footer">
+    <strong>核心方法與資料流：</strong><span style="font-family:Consolas,monospace;">simulateExitLookup(plate)</span> → <span style="font-family:Consolas,monospace;">parkingHashTable.get(plate)</span>（O(1) 查無紀錄則 <span style="font-family:Consolas,monospace;">triggerBlockedAlert()</span> 鎖門阻擋）→ <span style="font-family:Consolas,monospace;">BillingEngine.calculateParkingFee()</span>（跨凌晨 01:00 分段計費）→ <span style="font-family:Consolas,monospace;">renderBillingDetailCard()</span> → <span style="font-family:Consolas,monospace;">confirmPaymentAndOpenGate()</span> 刪紀錄、還車位、寫入歷史雙向鏈結串列並開門放行。
+  </div>
+</div>
+
+</body>
+</html>
